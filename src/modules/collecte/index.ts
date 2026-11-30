@@ -6,4 +6,8 @@ export type { EntryIssue, ManualEntryInput, ManualEntryResult } from "./manual";
 export { parseConsumptionCsv, validateImportRows, groupForSave, parseMonth, parseEnergy, decodeCsvBytes, toImportSaveInputs, summarizeImport, MAX_IMPORT_ROWS } from "./csv-import";
 export type { RawRow, ParsedFile, RowIssue, RowValue, CheckedRow, ImportBatch, ImportCheck, BatchResult, ImportSummary } from "./csv-import";
 export { loadCollecteContext, loadYear, saveManualEntry, importRows, assertEfaOwnedByCurrentUser, CollecteError } from "./repository";
+export { buildEnergyCurves, pointsOfYear, segments, curveGaps, yearRanges, niceMax } from "./curves";
+export type { CurveRecord, CurvePoint, CurveYear, EnergyCurve, EnergyCurves } from "./curves";
+export { loadEnergyCurves } from "./curves-repository";
+export type { EnergyCurvesContext } from "./curves-repository";
 export type { CollecteContext, CollectedYear, MonthState, YearState, SaveReport, ImportResult } from "./repository";

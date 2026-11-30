@@ -35,6 +35,7 @@ export default async function Page({ searchParams }: PageProps) {
       </div>
 
       <h2>Données déjà collectées</h2>
+      <p><Link href="/collecte/courbes">Voir les courbes, énergie par énergie →</Link></p>
       {problem && <p role="alert" style={{ color: "#b3261e" }}>{problem}</p>}
       {context && context.collected.length === 0 && <p className={styles.empty}>Aucune consommation pour l&apos;instant. Commencez par une saisie manuelle.</p>}
       {context && context.collected.length > 0 && (
