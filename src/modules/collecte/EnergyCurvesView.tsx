@@ -18,6 +18,8 @@ const MONTHS_SHORT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.",
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const label = (e: EnergyType) => ENERGY_LABELS[e] ?? e;
+/** Écran étroit : le graphique défile ; on l'ouvre sur la période la plus récente. */
+const scrollToEnd = (el: HTMLDivElement | null) => { if (el) el.scrollLeft = el.scrollWidth; };
 
 type Mode = "PERIODE" | "ANNEE";
 
@@ -56,7 +58,7 @@ function Chart({ curve, points, compare, compareYear, yMax, mode, axisYears }: C
   const c = active === null || !compare ? null : compare[active];
   const from = points[0].year, to = points[n - 1].year;
   return (
-    <div className={styles.chartScroll}>
+    <div className={styles.chartScroll} ref={mode === "PERIODE" ? scrollToEnd : undefined}>
       <div className={styles.chartBox}>
         <svg viewBox={`0 0 ${W} ${H}`} className={styles.chart} role="img" tabIndex={0} data-testid={`chart-${curve.energyType}`}
           aria-label={`${label(curve.energyType)} : kWh par mois, ${from === to ? from : `${from} à ${to}`}. Flèches gauche et droite pour lire les valeurs ; tableau sous le graphique.`}
@@ -179,16 +181,16 @@ export function EnergyCurvesView({ data }: { data: EnergyCurves }) {
 
       {views.map(({ curve, points, compare, max, empty }) => {
         const color = COLORS[curve.energyType] ?? FALLBACK;
-        const last = curve.years[curve.years.length - 1];
+        const shown = mode === "ANNEE" ? curve.years.find((yr) => yr.year === year) : curve.years[curve.years.length - 1];
         const { incomplete, missing } = curveGaps(curve);
         return (
           <section key={curve.energyType} className={styles.card} style={{ borderTopColor: color }} aria-labelledby={`t-${curve.energyType}`}
             data-testid={`energy-${curve.energyType}`} data-months={curve.monthCount}>
             <div className={styles.head}>
               <h2 id={`t-${curve.energyType}`}>{label(curve.energyType)} <span className={styles.unit}>kWh par mois</span></h2>
-              {last && (
+              {curve.monthCount > 0 && (
                 <p className={styles.facts}>
-                  <span><strong>{nf0.format(last.totalKwh)} kWh</strong> en {last.year}{last.monthCount < 12 ? ` (${last.monthCount}/12 mois)` : ""}</span>
+                  {shown && <span><strong>{nf0.format(shown.totalKwh)} kWh</strong> en {shown.year}{shown.monthCount < 12 ? ` (${shown.monthCount}/12 mois)` : ""}</span>}
                   <span>{curve.monthCount} mois renseignés, {curve.validatedCount} validés</span>
                 </p>
               )}
@@ -217,7 +219,7 @@ export function EnergyCurvesView({ data }: { data: EnergyCurves }) {
             )}
             {curve.monthCount > 0 && (
               <>
-                {curve.validatedCount < curve.monthCount && <p className={styles.note}>Point creux : mois non validé.</p>}
+                {!empty && points.some((pt) => pt.kwh !== null && !pt.validated) && <p className={styles.note}>Point creux : mois non validé.</p>}
                 <ValuesTable curve={curve} />
               </>
             )}

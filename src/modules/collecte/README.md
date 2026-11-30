@@ -21,6 +21,13 @@ Les 5 modes de collecte des consommations (PDF, saisie, email, export, API simul
 - [ ] Import export espace client Enedis/GRDF (2.4)
 - [ ] API ACD simulée (2.5)
 
+## Courbes par énergie (page /collecte/courbes)
+- `curves.ts` (**pur**) : un axe des temps commun, une courbe par énergie de `domain.ts` (une énergie ajoutée plus tard apparaît
+  seule), mois absent = trou (jamais 0, jamais relié), années incomplètes ou sans donnée. Aucune correction, aucune interpolation.
+- `curves-repository.ts` : lecture seule ; accès et EFA choisie = ceux de `loadCollecteContext`.
+- `EnergyCurvesView.tsx` : toute la période ou une année (avec année de comparaison), même échelle en option, survol et clavier,
+  point creux = mois non validé, tableau des valeurs. Recette : `docs/RECETTE-COURBES.md`.
+
 ## Règles
 - Le code métier vit dans `src/modules/collecte/` ; ne modifiez pas les autres modules sans PR dédiée.
 - Pour changer le schéma de base : PR séparée, label `schema` (voir docs/CONVENTIONS.md).
