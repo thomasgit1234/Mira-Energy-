@@ -13,6 +13,6 @@ export type {
 export { USAGE_SHARES, ACTIVITY_LABELS, sharesFor, efaCategory } from "./usage-shares";
 export type { ShareEnergy } from "./usage-shares";
 export { buildYearIndicators, STATUS_LABELS, CORRECTION_LABELS, YEAR_STATUSES } from "./indicators";
-export type { YearIndicator, YearStatus, ConsumptionInput, BuildInput } from "./indicators";
+export type { YearIndicator, YearEnergy, YearStatus, ConsumptionInput, BuildInput } from "./indicators";
 export { loadClimatIndicators, loadClimateRows, ClimatError } from "./repository";
 export type { ClimatIndicators } from "./repository";

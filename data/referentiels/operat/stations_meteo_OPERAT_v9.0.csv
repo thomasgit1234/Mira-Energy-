@@ -1,0 +1,170 @@
+﻿code_station;departement;nom_station;altitude_m;zone_climatique
+01089001;01;Ambérieu-en-Bugey;251;H1c
+01414001;01;Sutrieu;878;H1c
+02320001;02;Saint Quentin;98;H1a
+03060001;03;Vichy-Charmeil;249;H1c
+03248001;03;Saint-Nicolas;878;H1c
+04019001;04;Barcelonnette;1155;H2d
+04049001;04;Saint-Auban-sur-Durance;458;H2d
+05046001;05;Embrun;871;H1c
+05183001;05;Villar-Saint-Pancrace;1310;H1c
+06077006;06;Peira Cava;1443;H3
+06088001;06;Nice;2;H3
+06163007;06;Tende_SAPC;636;H3
+07068001;07;Colombier-le-Jeune;566;H2d
+07131001;07;Lanas - Syn;280;H2d
+07154005;07;Mazan-l'Abbaye;1240;H2d
+08105005;08;Charleville-Mézières;147;H1b
+09024004;09;Aston;1781;H2c
+09289001;09;Saint-Girons - Antichan;414;H2c
+10030001;10;Troyes-Barberey;112;H1b
+11069001;11;Carcassonne - Salvaza;128;H3
+11262005;11;Narbonne;110;H3
+12014001;12;Aurelle-Verlac_SAPC;1076;H2c
+12145001;12;Millau - Soulobres;712;H2c
+12254001;12;Rodez;578;H2c
+13054001;13;Marseille - Marignane;9;H3
+13103001;13;Salon-de-Provence;58;H3
+14137001;14;Caen - Carpiquet;67;H1a
+15014004;15;Aurillac;639;H1c
+15053001;15;Coltines;979;H1c
+15101004;15;Le Lioran_SAPC;1238;H1c
+16089001;16;Cognac;30;H2b
+17300009;17;La Rochelle - Ile de Ré;20;H2b
+17415003;17;Saintes;38;H2b
+18033001;18;Bourges;161;H2b
+19031008;19;Brive - La Roche;115;H1c
+20114002;2A;Figari;20;H3
+20148001;2B;Bastia;10;H3
+20268001;2A;Sampolo;837;H3
+21473001;21;Dijon - Longvic;219;H1c
+22372001;22;Saint-Brieuc;136;H2a
+23176001;23;La Souterraine;370;H1c
+24138004;24;Coulounieix - Périgueux;213;H2c
+25056001;25;Besançon;307;H1c
+25462001;25;Pontarlier;831;H1c
+26168001;26;Lus La Croix Haute;1059;H2d
+26198001;26;Montélimar;73;H2d
+27347001;27;Evreux - Huest;138;H1a
+28070001;28;Chartres;155;H1a
+29075001;29;Brest - Guipavas;94;H2a
+29216001;29;Quimper;82;H2a
+30003001;30;Aigues-Mortes;1;H3
+30189001;30;Nîmes - Courbessac;59;H3
+30339001;30;Val-d'Aigoual - Mont Aigoual;1567;H3
+31042012;31;Bagnères-de-Luchon;618;H2c
+31069001;31;Toulouse - Blagnac;151;H2c
+32013005;32;Auch;122;H2c
+33281001;33;Bordeaux - Mérignac;47;H2c
+33529001;33;La Teste-de-Buch - Cazaux;23;H2c
+34107006;34;Murat-sur-Vèbre;1022;H2c
+34154001;34;Montpellier;2;H3
+34205001;34;Les Plans;846;H3
+35228001;35;Dinard;65;H2a
+35281001;35;Rennes - St Jacques;36;H2a
+36063001;36;Châteauroux - Déols;158;H2b
+37179001;37;Tours;108;H2b
+38384001;38;Grenoble - Saint-Geoirs;384;H1c
+38548001;38;Villard-de-Lans;1027;H1c
+38567002;38;Chamrousse;1730;H1c
+39362001;39;Lons-le-Saunier;298;H1c
+39413001;39;La Pesse;1133;H1c
+40046001;40;Biscarrosse;35;H2c
+40192001;40;Mont-de-Marsan;59;H2c
+41097001;41;Romorantin;83;H2b
+42005001;42;St Etienne - Bouthéon;400;H1c
+42039003;42;Chalmazel;990;H1c
+43062001;43;Le Puy - Loudes;833;H1c
+43111002;43;Landos-Charbon;1148;H1c
+44020001;44;Nantes - Bouguenais;26;H2b
+45055001;45;Orléans;123;H1b
+46127001;46;Gourdon;260;H2c
+47091001;47;Agen;58;H2c
+48027003;48;Mont Lozère et Goulet - Le Bleymard;1418;H2d
+48095005;48;Mende - Chabrits;932;H2d
+49020001;49;Angers - Beaucouzé;50;H2b
+50209001;50;Cherbourg - Maupertus;135;H2a
+51595002;51;Bussy-Lettrée - aéroport Paris-Vatry;179;H1b
+52269001;52;Langres;466;H1b
+52448001;52;Saint-Dizier;139;H1b
+53110002;53;Grez-en-Brouère;93;H2b
+54526001;54;Nancy - Essey;212;H1b
+55386002;55;Nonsard;230;H1b
+55484001;55;Septsarges;293;H1b
+56185001;56;Lorient - Lann Bihoue;45;H2a
+56243001;56;Vannes-Sene;3;H2a
+57039001;57;Metz - Frescaty;192;H1b
+58160001;58;Nevers - Marzy;175;H1b
+59183001;59;Dunkerque;11;H1a
+59343001;59;Lille - Lesquin;47;H1a
+60639001;60;Beauvais - Tillé;89;H1a
+61001001;61;Alençon;143;H1a
+62160001;62;Boulogne-sur-Mer;73;H1a
+62298001;62;Cambrai - Epinoy;76;H1a
+63098001;63;Chastreix;1385;H1c
+63113001;63;Clermont-Ferrand;331;H1c
+63353003;63;Saint-Germain-L’Herm;1070;H1c
+64024001;64;Biarritz - Anglet;71;H2c
+64316003;64;Larrau - Iraty;1427;H2c
+64549001;64;Pau - Uzein;183;H2c
+65075001;65;Bazus-Aure;767;H2c
+65283001;65;Loudervielle;1587;H2c
+65344001;65;Tarbes - Ossun;360;H2c
+66136001;66;Perpignan;42;H3
+66194002;66;Serralongue;700;H3
+67124001;67;Strasbourg - Entzheim;150;H1b
+68205001;68;Colmar - Meyenheim ;207;H1b
+68247003;68;Markstein Crête;1184;H1b
+69029001;69;Lyon - Bron;197;H1c
+70473001;70;Luxeuil;272;H1b
+71105001;71;Macon;216;H1c
+72181001;72;Le Mans;48;H2b
+73054001;73;Bourg-Saint-Maurice;865;H1c
+73132003;73;Hauteluce - Col des Saisies;1614;H1c
+73329001;73;Chambery - Aix-les-Bains;235;H1c
+74119003;74;Evian;725;H1c
+74182001;74;Annecy - Meythet;455;H1c
+74191003;74;Le Plenay;1515;H1c
+75114001;75;Paris - Montsouris;75;H1a
+76116001;76;Rouen - Boos;151;H1a
+76481001;76;Le Havre - Octeville;94;H1a
+77306001;77;Melun;91;H1a
+78621001;78;Trappes;167;H1a
+79191005;79;Niort;57;H2b
+80001001;80;Abbeville;69;H1a
+80523001;80;Meaulte;107;H1a
+81192005;81;Murat-sur-Vèbre;1022;H2c
+81284001;81;Albi;172;H2c
+82121002;82;Montauban;106;H2c
+83031001;83;Le Luc;80;H3
+83044003;83;Comps-sur-Artuby;892;H3
+83137001;83;Toulon;23;H3
+84031001;84;Carpentras;99;H2d
+84107002;84;Saint Christol;836;H2d
+85060002;85;Les Sables-d'Olonne - Château d'olonne;27;H2b
+85191003;85;La Roche-sur-Yon;90;H2b
+86027001;86;Poitiers - Biard;123;H2b
+87085006;87;Limoges - Bellegarde;402;H1c
+88136001;88;Epinal;317;H1b
+89387002;89;Sens;70;H1b
+90052002;90;Giromagny;473;H1b
+91027002;91;Orly - Athis-Mons;86;H1a
+75114001;92;Paris - Montsouris;75;H1a
+95527001;93;Roissy;108;H1a
+91027002;94;Orly - Athis-Mons;89;H1a
+95088001;95;Paris - Le Bourget;49;H1a
+97101015;971;Les Abymes - Le Raizet;11;Guadeloupe
+97107002;971;Capesterre Belle-eau Neufchateau;28;Guadeloupe
+97117013;971;Le Moule;6;Guadeloupe
+97124006;971;Saint Claude Matouba;607;Guadeloupe
+97208001;972;Fond-Denis-Cadet;493;Martinique
+97213004;972;Lamentin;5;Martinique
+97224004;972;Saint-Joseph-Lézard;65;Martinique
+97307001;973;Cayenne - Matoury;4;Guyane
+97308001;973;Saint-Georges;6;Guyane
+97353001;973;Maripasoula;106;Guyane
+97410238;974;Saint-Benoît;43;La Réunion
+97414409;974;Plaine des Makes_SAPC;980;La Réunion
+97418110;974;Saint Denis - Gillot;21;La Réunion
+97422440;974;Le Tampon - Plaine des Caffres;1570;La Réunion
+98508001;976;Pamandzi - Dzaoudzi;8;Mayotte

@@ -181,7 +181,7 @@ export default function EmailRequestForm() {
               className={styles.primary}
               onClick={handleCopy}
             >
-              {copied ? "Copié !" : "Copier l&apos;e-mail"}
+              {copied ? "Copié !" : "Copier l'e-mail"}
             </button>
 
             <a href={mailto} className={styles.secondary}>
