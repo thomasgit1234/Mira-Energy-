@@ -55,7 +55,7 @@ Pistes (tracks) de répartition (docs/REPARTITION.md, noms à remplir en réunio
 
 5. Échéances
 Soutenance intermédiaire de prototypage : semaine du 19 octobre 2026 (jour exact et date limite de remise des documents à confirmer avec le tuteur).
-Soutenance finale : décembre 2026 (gel du code annoncé par Mira le 4 décembre ; date du 14 décembre à confirmer avec l'école).
+Soutenance finale : décembre 2026 (travail sur le code possible jusqu'au 17 décembre ; date du 14 décembre à confirmer avec l'école).
 La démonstration de 30 à 60 min décrite par Mira (brief V7.3, Annexe D) vise la soutenance finale ; l'école attend, pour la soutenance intermédiaire, 10 min de démo dans un oral de 20 min.
 6. Soutenance intermédiaire — exigences (cahier des charges « Seconde soutenance : prototypage »)
 
