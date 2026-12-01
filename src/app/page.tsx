@@ -9,6 +9,7 @@ const PARCOURS = [
   { href: "/comparateur", title: "Choisir l'année de référence", text: "Année complète entre 2010 et 2019." },
   { href: "/conformite", title: "Vérifier la conformité", text: "Crelat et Cabs : conforme si au moins une est respectée." },
   { href: "/dashboard", title: "Suivre la trajectoire", text: "Verdict 2030, frise jusqu'à 2050, comparatif annuel." },
+  { href: "/export", title: "Déclarer sur OPERAT", text: "Fichiers CSV EFA et consommations, contrôlés avant téléchargement." },
 ] as const;
 
 export default function Home() {
@@ -27,7 +28,7 @@ export default function Home() {
         </p>
       </section>
 
-      <h2 className="home-h2">Le parcours en six étapes</h2>
+      <h2 className="home-h2">Le parcours en sept étapes</h2>
       <ol className="home-steps">
         {PARCOURS.map((p, i) => (
           <li key={p.href}>

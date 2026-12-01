@@ -70,10 +70,10 @@ const NOT_FOUND: SourceError = { ok: false, kind: "NOT_FOUND", message: "Aucun b
 describe("7.1 — cas nominal (site de Laon, référence 2013)", () => {
   const s = buildSynthesis(inputs());
 
-  it("aucun manque, toutes les étapes faites, prochaine action = détail de la conformité", () => {
+  it("aucun manque, toutes les étapes faites, prochaine action = fichiers OPERAT", () => {
     expect(s.empties).toEqual([]);
-    expect(s.steps.map((x) => x.state)).toEqual(["FAIT", "FAIT", "FAIT", "FAIT", "FAIT", "FAIT"]);
-    expect(s.nextAction).toMatchObject({ code: null, action: { href: "/conformite" } });
+    expect(s.steps.map((x) => x.state)).toEqual(["FAIT", "FAIT", "FAIT", "FAIT", "FAIT", "FAIT", "PRET"]);
+    expect(s.nextAction).toMatchObject({ code: null, action: { href: "/export" } });
   });
 
   it("site et EFA", () => {
@@ -107,9 +107,10 @@ describe("7.1 — cas nominal (site de Laon, référence 2013)", () => {
     } });
   });
 
-  it("chaîne : l'étape bâtiment n'a pas de lien, les cinq autres en ont un ; plus d'étape DJU", () => {
+  it("chaîne : les sept étapes ont un lien, bâtiment en premier, export en dernier ; plus d'étape DJU", () => {
     expect(s.steps.map((x) => [x.id, x.href])).toEqual([
       ["batiment", "/batiment"], ["surfaces", "/surfaces"], ["consommations", "/collecte"], ["correction", "/climat"], ["reference", "/comparateur"], ["conformite", "/conformite"],
+      ["export", "/export"],
     ]);
     expect(s.steps.find((x) => x.id === "correction")?.label).toBe("Correction climatique");
     expect(JSON.stringify(s)).not.toMatch(/DJU/);
