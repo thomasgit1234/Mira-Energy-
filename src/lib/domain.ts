@@ -10,7 +10,8 @@ export type EfaRole = (typeof EFA_ROLES)[number];
 export const ENTITY_TYPES = ["SASU", "SCI", "COLLECTIVITE", "PARTICULAR"] as const;
 export type EntityType = (typeof ENTITY_TYPES)[number];
 
-// Énergies collectées, toujours en kWh d'énergie finale (jamais en m³, kg ou litres : la conversion est celle de la facture).
+// Énergies collectées, en kWh de la facture (gaz : kWh PCS ; propane : kWh PCI), jamais en m³, kg ou litres.
+// Pour les additionner : coefficients d'énergie finale de src/lib/final-energy.ts (D25).
 //  ELECTRICITY  électricité (PRM, gestionnaire de réseau Enedis)
 //  GAS          gaz naturel (PCE, gestionnaire de réseau GRDF)
 //  PROPANE      propane en citerne (pas de réseau : factures de livraison du fournisseur) — bureaux du site de démo (D21)

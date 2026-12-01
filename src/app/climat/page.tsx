@@ -46,6 +46,7 @@ export default async function Page({ searchParams }: PageProps) {
       <p>
         Pour chaque mois : la consommation <strong>brute</strong> (relevée) et la consommation <strong>corrigée</strong>, ramenée à un
         climat moyen pour comparer des années à l&apos;hiver plus ou moins froid. Indicateur annuel : kWh corrigés par m² de l&apos;EFA.
+        Les énergies sont additionnées en énergie finale (gaz PCS × 0,90 ; électricité et propane × 1).
       </p>
       <p className={styles.source} data-testid="source">Correction climatique automatique (station Saint-Quentin).</p>
 

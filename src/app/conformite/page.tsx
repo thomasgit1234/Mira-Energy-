@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: PageProps) {
       <p className={styles.banner} role="note" data-testid="demo-banner">{DEMO_BANNER}</p>
       <p>L&apos;EFA est <strong>conforme si au moins une</strong> des deux méthodes est satisfaite : l&apos;objectif relatif (Crelat) ou
         l&apos;objectif en valeur absolue (Cabs). Le décret permet de retenir la plus favorable.</p>
-      <p className={styles.hint} data-testid="raw-notice">{RAW_NOTICE} Consommations en kWh d&apos;énergie finale (électricité PRM et gaz PCE).</p>
+      <p className={styles.hint} data-testid="raw-notice">{RAW_NOTICE} Consommations en kWh d&apos;énergie finale (électricité × 1, gaz PCS × 0,90, propane × 1 : arrêté du 10 avril 2020, annexe I).</p>
 
       {problem && <p role="alert" className={styles.error} data-testid="problem">{problem}</p>}
       {data && <Content data={data} />}

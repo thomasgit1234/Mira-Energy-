@@ -45,7 +45,7 @@ Après le pull : rien à installer, aucune migration. Redémarrer `npm run dev`.
 
 ## Limites (à dire au jury)
 - Gaz : une seule famille de fournisseur (Gaz de France → GDF SUEZ → ENGIE). Pas de lecture d'images (scan).
-- Gaz en **kWh PCS** comme sur la facture, propane en **kWh PCI** (D23) : l'application additionne les deux sans conversion, à trancher avec Mira.
+- Gaz en **kWh PCS** comme sur la facture, propane en **kWh PCI** (D23) : la conversion en énergie finale se fait à l'addition (D25).
 - Répartition par jour : le total d'une période est exact, le profil mensuel est une estimation.
 - Électricité : l'export est **annuel**. Les mois sont un forfait ; la correction climatique, mensuelle, en dépend.
 - L'export Enedis est celui d'un hôtel (son README) : vérifier avec Mira qu'il correspond au site de la démonstration.

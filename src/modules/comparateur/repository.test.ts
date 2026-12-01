@@ -23,7 +23,7 @@ vi.mock("@/lib/db", () => ({
 vi.mock("@/lib/session", () => ({ getCurrentUser: vi.fn(async () => ({ id: "user-dupont", email: "demo.dupont@example.com", role: "OWNER" })) }));
 
 const ind = (year: number, status: YearIndicator["status"], consumptionKwh: number | null): YearIndicator =>
-  ({ year, status, consumptionKwh, correctedKwh: consumptionKwh, correctedKwhPerM2: null, monthCount: 12, correction: "CORRIGEE", correctionProblem: null, unknownShares: [], months: [] });
+  ({ year, energies: [], status, consumptionKwh, correctedKwh: consumptionKwh, correctedKwhPerM2: null, monthCount: 12, correction: "CORRIGEE", correctionProblem: null, unknownShares: [], months: [] });
 vi.mock("@/modules/climat", () => ({
   ClimatError: class ClimatError extends Error { status = 500; },
   loadClimatIndicators: vi.fn(async () => ({
