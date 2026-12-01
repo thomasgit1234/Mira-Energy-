@@ -1,4 +1,4 @@
-// Tâches 7.1 (synthèse) et 7.4 (états vides). Fonctions PURES : testées dans synthesis.test.ts.
+// Tâches 7.1 (synthèse), 7.2 (frise), 7.3 (comparatif N-2 / N-1 / N) et 7.4 (états vides). Fonctions PURES : testées dans synthesis.test.ts.
 //
 // buildSynthesis reçoit les résultats DÉJÀ chargés par les autres modules (ou leur erreur, déjà classée) et décide :
 // - ce que montre chaque section (site, verdict, objectifs, suivi), chacune indépendamment des autres ;
@@ -13,6 +13,7 @@ import type { SurfacesContext } from "@/modules/surfaces";
 import { validateSurfaceLines } from "@/modules/surfaces";
 import type { UserSite } from "@/modules/batiment";
 import { fmtM2 } from "./format";
+import { buildComparison, buildTimeline, type Comparison, type Timeline, type TrajectoryObjectives } from "./trajectory";
 
 // ---------------------------------------------------------------------------------------------------------------
 // Entrées : chaque source vaut { ok: true, data } ou une erreur déjà classée.
@@ -23,7 +24,9 @@ export type SourceError = { ok: false; kind: SourceErrorKind; message: string };
 export type Source<T> = { ok: true; data: T } | SourceError;
 
 // Formes minimales lues dans chaque source (les types complets des modules y sont assignables).
-export type SiteInput = Pick<UserSite, "postcode" | "city"> & { efas: Pick<UserSite["efas"][number], "id" | "surfaceTotal">[] };
+export type SiteInput = Pick<UserSite, "postcode" | "city"> & Partial<Pick<UserSite, "selectedEfaId">> & {
+  efas: Pick<UserSite["efas"][number], "id" | "surfaceTotal">[];
+};
 export type SurfacesInput = Pick<SurfacesContext, "efaId" | "buildingLabel" | "surfaceTotal" | "lines" | "referential">;
 export type ClimatInput = Pick<ClimatIndicators, "stationLabel" | "correctionAvailable" | "problem"> & {
   rows: Pick<
@@ -35,7 +38,11 @@ export type ComparateurInput = Pick<ComparatorData, "efaLabel" | "chosenYear">;
 export type ConformiteInput = Pick<ConformiteData, "reference" | "crelat" | "current"> & {
   cabs: ConformiteData["cabs"];
   site: Pick<ConformiteData["site"], "zone" | "sources">;
-  verdict: { main: Pick<ConformiteData["verdict"]["main"], "status" | "message" | "favorable" | "crelat" | "cabs"> };
+  verdict: {
+    main: Pick<ConformiteData["verdict"]["main"], "status" | "message" | "favorable" | "crelat" | "cabs">;
+    /** Les trois jalons (frise 7.2, objectif 2030 du comparatif 7.3). */
+    milestones: TrajectoryObjectives["verdict"]["milestones"];
+  };
 };
 
 export type DashboardInputs = {
@@ -120,6 +127,8 @@ export type SiteSection = {
 };
 
 export type RetainedMethod = "CRELAT" | "CABS" | "LES_DEUX" | null;
+/** Résultat d'une méthode pour le jalon 2030, repris tel quel du verdict (module conformité) ; null = non calculable. */
+export type MethodResult = { objectiveKwh: number; met: boolean | null; gapKwh: number | null } | null;
 export type VerdictSection = {
   status: VerdictStatus;
   statusLabel: string;
@@ -128,6 +137,8 @@ export type VerdictSection = {
   retained: RetainedMethod;
   retainedLabel: string;
   favorableLabel: string;
+  /** Détail des deux méthodes (affichage « conforme si au moins une est satisfaite »). */
+  methods: { crelat: MethodResult; cabs: MethodResult };
 };
 
 export type ObjectivesSection = {
@@ -151,19 +162,29 @@ export type FollowUpSection = {
   stationLabel: string | null;
 };
 
-export type StepId = "batiment" | "surfaces" | "consommations" | "correction" | "reference" | "conformite";
-export type StepState = "FAIT" | "A_FAIRE" | "INDISPONIBLE";
+export type StepId = "batiment" | "surfaces" | "consommations" | "correction" | "reference" | "conformite" | "export";
+/** PRET : utilisable, mais Mira ne peut pas savoir si c'est fait (dépôt sur OPERAT). */
+export type StepState = "FAIT" | "PRET" | "A_FAIRE" | "INDISPONIBLE";
 export type Step = { id: StepId; label: string; state: StepState; detail: string; href: string | null };
 
 export type Synthesis = {
-  sections: { site: Section<SiteSection>; verdict: Section<VerdictSection>; objectives: Section<ObjectivesSection>; followUp: Section<FollowUpSection> };
+  sections: {
+    site: Section<SiteSection>;
+    verdict: Section<VerdictSection>;
+    objectives: Section<ObjectivesSection>;
+    followUp: Section<FollowUpSection>;
+    /** 7.2 — frise : consommations annuelles et jalons 2030 / 2040 / 2050. */
+    timeline: Section<Timeline>;
+    /** 7.3 — comparatif N-2 / N-1 / N autour de l'année suivie. */
+    comparison: Section<Comparison>;
+  };
   steps: Step[];
   /** Tous les manques détectés, triés par priorité (sans doublon de code). */
   empties: EmptyState[];
   nextAction: { action: Action; reason: string; code: EmptyCode | null };
 };
 
-export const STATE_LABELS: Record<StepState, string> = { FAIT: "Fait", A_FAIRE: "À faire", INDISPONIBLE: "Indisponible" };
+export const STATE_LABELS: Record<StepState, string> = { FAIT: "Fait", PRET: "Prêt", A_FAIRE: "À faire", INDISPONIBLE: "Indisponible" };
 
 export const DASHBOARD_BANNER = "Données de consommation fictives. Site de démonstration fictif (Laon).";
 export const DATA_ORIGIN = {
@@ -252,7 +273,7 @@ function referenceEmpty(chosenYear: number | null, problem: string | null): Empt
 }
 
 function cabsEmpty(c: ConformiteInput): EmptyState | null {
-  if (c.cabs.ok || c.cabs.code === "SURFACE_MANQUANTE") return null; // surfaces : déjà signalées par leur propre état
+  if (c.cabs.ok || c.cabs.code === "SURFACE_MANQUANTE" || c.cabs.code === "SURFACES_INCOHERENTES") return null; // surfaces : déjà signalées par leur propre état
   if (c.cabs.code === "FICHIER_INDISPONIBLE") {
     return empty("CABS_INDISPONIBLE", `Fichier des valeurs Cabs introuvable ou invalide : ${c.cabs.message}`,
       { label: "Voir le détail de la conformité", href: "/conformite" });
@@ -272,6 +293,10 @@ function retainedOf(main: ConformiteInput["verdict"]["main"]): RetainedMethod {
   return crelat && cabs ? "LES_DEUX" : crelat ? "CRELAT" : cabs ? "CABS" : null;
 }
 
+function methodResult(o: ConformiteInput["verdict"]["main"]["crelat"]): MethodResult {
+  return o.calculable ? { objectiveKwh: o.objectiveKwh, met: o.met, gapKwh: o.gapKwh } : null;
+}
+
 function favorableLabel(f: ConformiteInput["verdict"]["main"]["favorable"]): string {
   if (f === null) return "aucune (aucune méthode calculable)";
   if (f === "EGALITE") return "les deux objectifs sont égaux";
@@ -287,7 +312,7 @@ function sortEmpties(list: EmptyState[]): EmptyState[] {
 
 // ---------------------------------------------------------------------------------------------------------------
 
-export function buildSynthesis(inputs: DashboardInputs): Synthesis {
+export function buildSynthesis(inputs: DashboardInputs, now = new Date()): Synthesis {
   const { site, surfaces, climat, comparateur, conformite } = inputs;
   const all: EmptyState[] = [];
   const fail = (s: SourceError) => {
@@ -300,7 +325,7 @@ export function buildSynthesis(inputs: DashboardInputs): Synthesis {
   let siteSection: Section<SiteSection>;
   if (!site.ok) siteSection = { ok: false, empty: fail(site) };
   else {
-    const first = site.data.efas[0];
+    const first = site.data.efas.find((e) => e.id === site.data.selectedEfaId) ?? site.data.efas[0];
     siteSection = {
       ok: true,
       data: {
@@ -357,6 +382,7 @@ export function buildSynthesis(inputs: DashboardInputs): Synthesis {
         retained,
         retainedLabel: retained ? RETAINED_LABELS[retained] : "aucune (verdict non conforme ou indéterminé)",
         favorableLabel: favorableLabel(main.favorable),
+        methods: { crelat: methodResult(main.crelat), cabs: methodResult(main.cabs) },
       },
     };
     objectives = {
@@ -371,6 +397,21 @@ export function buildSynthesis(inputs: DashboardInputs): Synthesis {
     };
   }
 
+  // Frise (7.2) et comparatif (7.3) : mêmes sources que le suivi ; leurs manques sont déjà comptés plus haut.
+  const trajectoryObjectives: TrajectoryObjectives | null = conformite.ok ? conformite.data : null;
+  const objectivesProblem = conformite.ok ? null : conformite.message;
+  let timeline: Section<Timeline>;
+  if (!climat.ok) timeline = { ok: false, empty: sourceEmpty(climat) };
+  else if ("empty" in follow && follow.empty.code === "PAS_DE_CONSOMMATION") timeline = { ok: false, empty: follow.empty };
+  else {
+    const currentYear = "current" in follow ? follow.current.year : null;
+    timeline = { ok: true, data: buildTimeline(climat.data.rows, trajectoryObjectives, currentYear, objectivesProblem, now) };
+  }
+  // Sans année suivie (aucune année complète, base injoignable…), pas de N : même état vide que la consommation suivie.
+  const comparison: Section<Comparison> = "empty" in follow || !climat.ok
+    ? { ok: false, empty: "empty" in follow ? follow.empty : sourceEmpty(climat as SourceError) }
+    : { ok: true, data: buildComparison(climat.data.rows, follow.current.year, trajectoryObjectives) };
+
   // Chaîne de la démo.
   const unavailable = (s: { ok: boolean }) => !s.ok;
   const consumptionCodes: EmptyCode[] = ["PAS_DE_CONSOMMATION", "AUCUNE_ANNEE_SUIVIE", "ANNEE_INCOMPLETE"];
@@ -381,9 +422,16 @@ export function buildSynthesis(inputs: DashboardInputs): Synthesis {
     detail: isUnavailable ? "Données indisponibles." : problem ? problem.message : done,
   });
   const followEmpty = "empty" in follow ? follow.empty : null;
+  // Fin du parcours : l'export contrôle lui-même le détail ; ici, seulement le minimum pour commencer.
+  const hasConsumption = climat.ok && climat.data.rows.some((r) => r.consumptionKwh !== null);
+  const exportReady = surfaces.ok && !surfaceProblem && hasConsumption;
+  const exportStep: Step = {
+    id: "export", label: "Fichiers OPERAT", href: "/export",
+    state: !surfaces.ok || !climat.ok ? "INDISPONIBLE" : exportReady ? "PRET" : "A_FAIRE",
+    detail: !surfaces.ok || !climat.ok ? "Données indisponibles." : exportReady ? "CSV EFA et consommations à compléter et télécharger." : "En attente des surfaces et d'une consommation.",
+  };
   const steps: Step[] = [
-    // Pas de lien : le module bâtiment n'est encore qu'un squelette.
-    stepOf("batiment", "Bâtiment et EFA", null, unavailable(site), null,
+    stepOf("batiment", "Bâtiment et EFA", "/batiment", unavailable(site), null,
       site.ok ? `${site.data.postcode} ${site.data.city}, ${site.data.efas.length} EFA.` : ""),
     stepOf("surfaces", "Surfaces", "/surfaces", unavailable(surfaces), surfaces.ok ? surfaceProblem : null,
       surfaces.ok ? `Somme des lignes = surface de l'EFA (${fmtM2(surfaces.data.surfaceTotal)}).` : ""),
@@ -399,15 +447,16 @@ export function buildSynthesis(inputs: DashboardInputs): Synthesis {
       conformite.ok && conformite.data.verdict.main.status === "INDETERMINE"
         ? empty("ERREUR", conformite.data.verdict.main.message, HOME) : null,
       conformite.ok ? `Verdict 2030 : ${STATUS_LABELS[conformite.data.verdict.main.status]}.` : ""),
+    exportStep,
   ];
 
   const empties = sortEmpties(all);
   const first = empties[0];
   const nextAction = first
     ? { action: first.action, reason: first.message, code: first.code }
-    : { action: { label: "Voir le détail de la conformité", href: "/conformite" }, reason: "Toutes les étapes sont faites.", code: null };
+    : { action: { label: "Préparer les fichiers OPERAT", href: "/export" }, reason: "Toutes les étapes sont faites : il reste à déclarer sur OPERAT.", code: null };
 
-  return { sections: { site: siteSection, verdict, objectives, followUp }, steps, empties, nextAction };
+  return { sections: { site: siteSection, verdict, objectives, followUp, timeline, comparison }, steps, empties, nextAction };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

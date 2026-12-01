@@ -1,6 +1,6 @@
 // Tâche 6.1 — méthode relative (Crelat). Fonctions PURES : testées dans crelat.test.ts.
 //
-// Décret tertiaire : Crelat(jalon) = (1 − réduction) × Créf, où Créf = consommation BRUTE totale (kWh d'énergie finale)
+// Décret tertiaire : Crelat(jalon) = (1 − réduction) × Créf, où Créf = consommation BRUTE totale (kWh d'énergie finale, coefficients de src/lib/final-energy.ts)
 // de l'année de référence choisie (EFA.referenceYear, tâche 5). Jamais de moyenne. Aucun arrondi ici : il se fait à l'affichage.
 
 export const MILESTONES = [2030, 2040, 2050] as const;
