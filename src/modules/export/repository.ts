@@ -1,8 +1,7 @@
 // Phase 08 — ce que Mira sait déjà pour l'export OPERAT (EFA visibles par l'utilisateur seulement). LECTURE SEULE. Serveur uniquement.
 import { db } from "@/lib/db";
-import { BatimentError, OPERAT_DIR, loadUserSite, readOperatActivities } from "@/modules/batiment";
+import { BatimentError, OPERAT_DIR, loadUserSite, readOperatActivities, readStations } from "@/modules/batiment";
 import type { ContextActivity, ExportContext } from "./project";
-import { readStations } from "./stations-source";
 
 export class ExportError extends Error {
   constructor(

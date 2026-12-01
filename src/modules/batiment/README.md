@@ -69,8 +69,17 @@ Identifier le bâtiment, son EFA et son propriétaire (adresse, RNB/BDNB, zone c
 | `building.ts` | `loadBuildingSheet(efaId?)`, `saveBuilding(body)` : bâtiment de l'EFA choisie, ID-RNB unique (409), ne modifie ni les EFA ni la station. |
 | `BuildingForm.tsx` | Formulaire client : contrôle en direct (même fonction que le serveur), zone recalculée, boutons « Vérifier » et « Chercher par l'adresse ». |
 
-Hors périmètre : modification de la station climatique (D16) et de la tranche d'altitude (D15) ; création d'EFA (seed) ;
-rattachement utilisateur ↔ bâtiment (seed ; cloisonnement : tâche 9.3).
+## Gestion des EFA et nouveau bâtiment (D27, recette `docs/RECETTE-EFA.md`)
+| Fichier | Rôle |
+|---|---|
+| `efa-form.ts` | **Pur.** `validateEfaInput` (rôle, type, SIRET, surface ≤ reste du bâtiment), `deletionProblem`, `newEfaId`. |
+| `efa-management.ts` | Serveur : `createEfa`, `updateEfa`, `deleteEfa`, `createBuilding`, `attachOccupant`, `detachOccupant` (propriétaire ou administrateur ; hors périmètre = 404). |
+| `EfaManager.tsx`, `EfaFields.tsx`, `NewBuildingForm.tsx`, `StationSelect.tsx` | Écran. |
+| `stations-source.ts` | **Lecteur unique** des 169 stations OPERAT (aussi utilisé par l'export). |
+
+API : `/api/batiment/efas` (POST, PUT, DELETE), `/api/batiment/efas/occupants` (POST, DELETE), POST `/api/batiment`.
+
+Hors périmètre : tranche d'altitude (D15) ; création de comptes (phase 09).
 
 ## Règles
 - Le code métier vit dans `src/modules/batiment/` ; ne modifiez pas les autres modules sans PR dédiée.

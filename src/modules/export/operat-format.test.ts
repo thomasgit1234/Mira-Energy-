@@ -5,7 +5,7 @@ import {
   CONSO_COLUMNS, EFA_COLUMNS, HEADER_DIFFERENCES, consoFileName, efaFileName, formatOperatDate, formatOperatNumber, normalizeText, numberProblem,
   ownershipStart, toOperatCsv, unwritableCells,
 } from "./operat-format";
-import { readStations } from "./stations-source";
+import { readStations } from "@/modules/batiment/stations-source";
 
 const spec = (file: string) => parseCsv(readFileSync(`data/referentiels/operat/spec/${file}`, "utf8")).filter((r) => /^\d+$/.test(r.n));
 const expected = (file: string) => spec(file).map((r) => HEADER_DIFFERENCES[r.nom_colonne] ?? r.nom_colonne);

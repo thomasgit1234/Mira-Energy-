@@ -9,8 +9,9 @@ import styles from "./BuildingForm.module.css";
 import { validateBuildingInput, zoneForPostcode, type BuildingField, type BuildingIssue } from "./building-form";
 import { RNB_STATUS_LABELS, formatRnbId, normalizeRnbId, type RnbBuilding } from "./rnb-source";
 import type { BuildingSheet } from "./building";
+import { StationSelect } from "./StationSelect";
 
-type Form = { address: string; postcode: string; city: string; rnbId: string; surfaceTotal: string };
+type Form = { address: string; postcode: string; city: string; rnbId: string; surfaceTotal: string; stationCode: string };
 type RnbState =
   | { kind: "idle" }
   | { kind: "loading" }
@@ -27,6 +28,7 @@ export function BuildingForm({ sheet, canEdit }: { sheet: BuildingSheet; canEdit
     city: sheet.city,
     rnbId: sheet.rnbId ? formatRnbId(sheet.rnbId) : "",
     surfaceTotal: nf.format(sheet.surfaceTotal),
+    stationCode: sheet.stationCode,
   });
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -34,7 +36,7 @@ export function BuildingForm({ sheet, canEdit }: { sheet: BuildingSheet; canEdit
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [rnb, setRnb] = useState<RnbState>({ kind: "idle" });
 
-  const ctx = { efaSurfaces: sheet.efas.map((e) => e.ownSurface), stationCode: sheet.stationCode };
+  const ctx = { efaSurfaces: sheet.efas.map((e) => e.ownSurface), stationCode: sheet.stationCode, stationCodes: sheet.stations.map((s) => s.code) };
   const check = useMemo(() => validateBuildingInput(form, ctx), [form]); // eslint-disable-line react-hooks/exhaustive-deps
   const zone = zoneForPostcode(sheet.departmentZones, form.postcode, sheet.zoneTableProblem ?? undefined);
   const issues = [...(attempted && !check.ok ? check.issues : []), ...serverIssues];
@@ -112,6 +114,10 @@ export function BuildingForm({ sheet, canEdit }: { sheet: BuildingSheet; canEdit
           <span className={styles.k}>Zone climatique (déduite du code postal, tâche 1.2)</span>
           {zone.ok ? <strong>{zone.zone} <span className={styles.muted}>· département {zone.department}</span></strong> : <span>{zone.message}</span>}
         </div>
+
+        {field("stationCode", "Station météo OPERAT",
+          <StationSelect id="b-stationCode" stations={sheet.stations} postcode={form.postcode} value={form.stationCode} onChange={(stationCode) => set({ stationCode })} bad={issueFor("stationCode").length > 0} />,
+          "Sert à la correction climatique et à l'export OPERAT.")}
 
         {field("rnbId", "ID-RNB (facultatif)",
           <div className={styles.inline}>

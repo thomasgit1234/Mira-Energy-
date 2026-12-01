@@ -5,6 +5,7 @@
 // bureaux 500 m².
 import "dotenv/config";
 import { createPrismaClient } from "../src/lib/db";
+import { APP_EFA_PREFIX } from "../src/modules/batiment/efa-form";
 
 const DEMO_EMAIL = process.env.DEV_USER_EMAIL ?? "demo.dupont@example.com";
 // Tâche 9.3 : locataire FICTIF des bureaux (cloisonnement, D22). Même adresse que DEMO_USERS (src/lib/session.ts).
@@ -35,17 +36,20 @@ async function main() {
     });
 
     // Bâtiment : celui de la première EFA de l'utilisateur (comme les pages), sinon l'ancien bâtiment fictif.
-    const firstEfa = await db.eFA.findFirst({ where: { building: { users: { some: { id: user.id } } } }, orderBy: { id: "asc" } });
+    // Les EFA créées dans l'application (D27) ne sont jamais prises pour le site de démonstration : leur bâtiment serait écrasé.
+    const notFromApp = { NOT: { id: { startsWith: APP_EFA_PREFIX } } };
+    const firstEfa = await db.eFA.findFirst({ where: { building: { users: { some: { id: user.id } } }, ...notFromApp }, orderBy: { id: "asc" } });
     const existing = firstEfa
       ? await db.building.findUnique({ where: { id: firstEfa.buildingId } })
       : await db.building.findFirst({ where: { OR: [OLD_SITE, { address: SITE.address, postcode: SITE.postcode }] } });
-    const siteData = { ...SITE, climateZone: CLIMATE_STATION_CODE };
+    // Surface : jamais réduite sous celle d'un bâtiment agrandi pour y ajouter des EFA.
+    const siteData = { ...SITE, surfaceTotal: Math.max(SITE.surfaceTotal, existing?.surfaceTotal ?? 0), climateZone: CLIMATE_STATION_CODE };
     const building = existing
       ? await db.building.update({ where: { id: existing.id }, data: { ...siteData, users: { connect: { id: user.id } } } })
       : await db.building.create({ data: { ...siteData, users: { connect: { id: user.id } } } });
 
     // EFA restauration = première EFA du bâtiment (tri par id, comme les pages).
-    let resto = await db.eFA.findFirst({ where: { buildingId: building.id }, orderBy: { id: "asc" }, include: { surfaces: true } });
+    let resto = await db.eFA.findFirst({ where: { buildingId: building.id, ...notFromApp }, orderBy: { id: "asc" }, include: { surfaces: true } });
     if (!resto) {
       resto = await db.eFA.create({
         data: { buildingId: building.id, entityType: "SASU", role: "OWNER_OCCUPIER", surfaceTotal: RESTAURATION.surfaceTotal },

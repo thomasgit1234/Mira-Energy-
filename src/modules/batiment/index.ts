@@ -17,4 +17,11 @@ export type { RnbAddress, RnbBuilding, RnbError, RnbErrorCode, RnbLookup, RnbSea
 export { validateBuildingInput, parseSurface, stationDepartment, zoneForPostcode } from "./building-form";
 export type { BuildingInput, BuildingData, BuildingField, BuildingIssue, BuildingCheck, BuildingContext } from "./building-form";
 export { loadBuildingSheet, saveBuilding, BuildingSaveError } from "./building";
-export type { BuildingSheet } from "./building";
+export type { BuildingSheet, SheetEfa } from "./building";
+export { readStations, parseStations, STATIONS_FILE } from "./stations-source";
+export type { Station } from "./stations-source";
+// Gestion des EFA et ajout d'un bâtiment (D27).
+export { ENTITY_LABELS, EFA_ROLE_LABELS, APP_EFA_PREFIX, validateEfaInput, deletionProblem, newEfaId } from "./efa-form";
+export type { EfaInput, EfaData, EfaField, EfaIssue, EfaCheck, EfaContext } from "./efa-form";
+export { EfaSaveError, createBuilding, createEfa, updateEfa, deleteEfa, attachOccupant, detachOccupant, loadNewBuildingContext } from "./efa-management";
+export type { NewBuildingContext } from "./efa-management";

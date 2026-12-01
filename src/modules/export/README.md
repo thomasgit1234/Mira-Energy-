@@ -13,7 +13,7 @@ Fin du parcours : les deux fichiers CSV à importer sur OPERAT (décision D26, r
 | `efa-file.ts` / `conso-file.ts` | **Pur.** Règles de gestion ADEME puis lignes de chaque fichier. |
 | `quantities.ts` | **Pur.** kWh mensuels de Mira → quantités de la période, dans l'unité d'achat (propane : kWh ÷ 12,66 = kg). |
 | `files.ts` | **Pur.** Les deux fichiers, leurs erreurs et alertes. |
-| `stations-source.ts`, `repository.ts` | Serveur : stations ADEME, données de Mira (EFA visibles par l'utilisateur seulement). |
+| `repository.ts` | Serveur : données de Mira (EFA visibles par l'utilisateur seulement) ; stations ADEME lues par le module bâtiment. |
 | `ExportForm.tsx`, `EfaIdentity.tsx`, `fields.tsx` | Écran. |
 
 ## Reste à faire

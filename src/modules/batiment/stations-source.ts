@@ -1,8 +1,9 @@
-// Phase 08 — stations météo d'OPERAT (référentiel V9.0, onglet 6). SEUL fichier qui connaît ce format. Lecture : serveur uniquement.
+// Stations météo d'OPERAT (référentiel V9.0, onglet 6). SEUL fichier qui connaît ce format. Lecture : serveur uniquement.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseCsv } from "@/lib/csv";
-import type { Station } from "./project";
+
+export type Station = { code: string; department: string; name: string; altitudeM: number | null; zone: string };
 
 export const STATIONS_FILE = join("data", "referentiels", "operat", "stations_meteo_OPERAT_v9.0.csv");
 

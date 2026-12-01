@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkEfa, duplicateReferences, efaReference, efaRows } from "./efa-file";
-import { checkIdentifier, hasValidKey, structureProblem } from "./identifiers";
+import { hasValidKey } from "@/lib/siret";
+import { checkIdentifier, structureProblem } from "./identifiers";
 import type { EfaForm } from "./project";
 import { SIREN, SIRET, context, filledProject } from "./test-data";
 

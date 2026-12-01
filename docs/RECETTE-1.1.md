@@ -13,7 +13,7 @@ Le bâtiment affiché est celui de l'EFA choisie dans le sélecteur. Les valeurs
 ## Manuel — http://localhost:3000/batiment
 | # | Action | Attendu | OK ? |
 |---|---|---|---|
-| 1 | Ouvrir la page | Résumé : « Site de démonstration (fictif), 02000 Laon », ID-RNB « non renseigné », zone **H1a**, altitude « < 400 m (altitude à confirmer (IGN)) », station 02320001 ; 2 EFA (1 200 m² et 500 m²) | ☐ |
+| 1 | Ouvrir la page | Résumé : « Site de démonstration (fictif), 02000 Laon », ID-RNB « non renseigné », zone **H1a**, altitude « < 400 m (altitude à confirmer (IGN)) », station 02320001 ; 2 EFA (1 200 m² et 500 m²) ; leur gestion : docs/RECETTE-EFA.md | ☐ |
 | 2 | Code postal → 13001 | La zone passe à **H3 · département 13** sans enregistrer ; avertissement « station … 02320001 … pas dans le département » | ☐ |
 | 3 | Code postal → 20000, puis 34000 | « Corse, département 2A ou 2B ambigu » ; « plusieurs zones (H2c, H3) » : jamais de zone devinée | ☐ |
 | 4 | Remettre 02000 ; surface → 1 600 ; Enregistrer | Refus : « …inférieure à la somme des surfaces de ses EFA (1 700 m²) » | ☐ |

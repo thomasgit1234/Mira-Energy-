@@ -3,7 +3,7 @@
 @media (min-width: 700px) { .grid { grid-template-columns: 2fr 1fr; } }
 .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; margin-bottom: 4px; }
 .field label { font-weight: 600; }
-.field input { padding: 8px; border: 1px solid #b9c4bf; border-radius: 6px; font: inherit; background: #fff; width: 100%; box-sizing: border-box; }
+.field input, .field select, .input { padding: 8px; border: 1px solid #b9c4bf; border-radius: 6px; font: inherit; background: #fff; width: 100%; box-sizing: border-box; }
 .field input:disabled { background: #f3f5f4; color: var(--muted); }
 .bad { border-color: #b3261e !important; background: #fbeceb !important; }
 .inline { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -37,3 +37,15 @@ p.warn { padding-left: 12px; }
 .efas li:first-child { border-top: 0; padding-top: 0; }
 .efas a { color: var(--petrol); }
 .current { align-self: center; white-space: nowrap; font-size: .78rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--petrol); color: var(--petrol); margin-left: 6px; }
+
+/* Gestion des EFA (D27) */
+.gridEven { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.full { flex-basis: 100%; min-width: 0; }
+.editor { border: 1px solid var(--rule); border-radius: 8px; background: #f8faf9; padding: 12px 14px; margin-top: 10px; }
+.editor h3, .subtitle { margin: 0 0 8px; font-size: 1rem; }
+.subtitle { margin-top: 18px; }
+.input { max-width: 280px; }
+.linkButton { font: inherit; background: none; border: 0; padding: 0; color: var(--petrol); text-decoration: underline; cursor: pointer; }
+.danger { font: inherit; border-radius: 8px; cursor: pointer; padding: 8px 14px; background: #b3261e; color: #fff; border: 1px solid #b3261e; }
+.plain { list-style: none; padding: 0; margin: 6px 0; }
+.details > summary { cursor: pointer; font-weight: 600; color: var(--petrol); }

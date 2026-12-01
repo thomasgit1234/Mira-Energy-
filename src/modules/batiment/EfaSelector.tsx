@@ -18,6 +18,17 @@ export async function EfaSelector({ back, efaId }: Props) {
     <p className={styles.user} data-testid="current-user" data-role={site.user.role}>
       Utilisateur : <strong>{site.user.email}</strong> ({site.user.roleLabel}) · <a href="/securite">changer</a>
     </p>
+    {site.buildings.length > 1 && (
+      <nav className={styles.selector} aria-label="Choix du bâtiment" data-testid="building-selector">
+        <span className={styles.label}>Bâtiment :</span>
+        {site.buildings.map((b) => (
+          <a key={b.id} href={`/api/efa?id=${encodeURIComponent(b.efaId)}&back=${encodeURIComponent(back)}`}
+            className={`${styles.option} ${b.id === site.buildingId ? styles.current : ""}`} aria-current={b.id === site.buildingId ? "page" : undefined}>
+            {b.label}
+          </a>
+        ))}
+      </nav>
+    )}
     <nav className={styles.selector} aria-label="Choix de l'EFA" data-testid="efa-selector">
       <span className={styles.label}>EFA :</span>
       {site.efas.map((e) => {

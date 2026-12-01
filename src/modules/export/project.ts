@@ -1,6 +1,9 @@
 // Phase 08 — ce que l'utilisateur saisit pour l'export (types, valeurs de départ, relecture). PUR (serveur et navigateur).
 // Rien de réglementaire n'est inventé : ce que Mira ne connaît pas reste vide et bloque le téléchargement (voir efa-file / conso-file).
+import type { Station } from "@/modules/batiment/stations-source"; // type seul : rien du serveur n'entre dans le navigateur
 import type { EnergyPart } from "./operat-format";
+
+export type { Station };
 
 export type IdType = "" | "SIREN" | "SIRET" | "RNA" | "REF_ETAT" | "AUTRE";
 export type Identifier = { type: IdType; label: string; id: string };
@@ -100,7 +103,6 @@ export type ContextEfa = {
   activities: ContextActivity[];
   consumptions: ContextConsumption[];
 };
-export type Station = { code: string; department: string; name: string; altitudeM: number | null; zone: string };
 export type ExportContext = {
   buildingId: string;
   address: string;

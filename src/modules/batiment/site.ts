@@ -43,6 +43,8 @@ export type UserSite = {
   selectedEfaId: string;
   /** EFA du bâtiment VISIBLES par l'utilisateur (un locataire ne voit que la sienne), triées par id. */
   efas: SiteEfa[];
+  /** Bâtiments où l'utilisateur a au moins une EFA visible (la première sert de lien), dans l'ordre des EFA. */
+  buildings: { id: string; label: string; efaId: string }[];
 };
 
 /** Bâtiment de l'EFA choisie (efaId, sinon cookie du sélecteur, sinon première EFA). EFA d'un autre utilisateur → 404. */
@@ -59,12 +61,16 @@ export async function loadUserSite(efaId?: string): Promise<UserSite> {
     where: { id: selected.buildingId },
     include: { efAs: { orderBy: { id: "asc" }, include: { surfaces: { orderBy: { surfaceM2: "desc" } } } } },
   });
+  const mine = await db.eFA.findMany({ where: { id: { in: visible } }, orderBy: { id: "asc" }, select: { id: true, building: { select: { id: true, address: true, postcode: true, city: true } } } });
+  const buildings = new Map<string, UserSite["buildings"][number]>();
+  for (const e of mine) if (!buildings.has(e.building.id)) buildings.set(e.building.id, { id: e.building.id, label: `${e.building.address}, ${e.building.postcode} ${e.building.city}`, efaId: e.id });
   const categories = await db.referenceData.findMany({ where: { type: "CATEGORY" }, select: { code: true, label: true } });
   const categoryLabels = Object.fromEntries(categories.map((c) => [c.code, c.label]));
   return {
     user: { email: user.email, role: user.role, roleLabel: isUserRole(user.role) ? USER_ROLE_LABELS[user.role] : user.role, canEditBuilding: canEditBuilding(user) },
     selectedEfaId,
     buildingId: building.id,
+    buildings: [...buildings.values()],
     postcode: building.postcode,
     city: building.city,
     efas: building.efAs.filter((e) => visible.includes(e.id)).map((e) => {

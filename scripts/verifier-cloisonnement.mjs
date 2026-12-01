@@ -31,7 +31,7 @@ const ownerSheet = await (await get("/api/batiment", owner.cookie)).json();
 const tenantSheet = await (await get("/api/batiment", tenant.cookie)).json();
 const resto = ownerSheet.efas?.[0]?.id;
 const bureaux = ownerSheet.efas?.[1]?.id;
-check("propriétaire : 2 EFA visibles", ownerSheet.efas?.length === 2, ownerSheet.efas?.map((e) => e.label).join(" | "));
+check("propriétaire : restaurant et bureaux visibles", ownerSheet.efas?.length >= 2, ownerSheet.efas?.map((e) => e.label).join(" | "));
 check("locataire : seulement les bureaux", tenantSheet.efas?.length === 1 && tenantSheet.efas[0].id === bureaux, tenantSheet.efas?.map((e) => e.label).join(" | "));
 check("locataire : fiche bâtiment en lecture seule", tenantSheet.canEdit === false && ownerSheet.canEdit === true);
 

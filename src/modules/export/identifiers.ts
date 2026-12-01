@@ -1,4 +1,5 @@
 // Phase 08 — contrôle des identifiants OPERAT (SIREN, SIRET, RNA, REF_ETAT, AUTRE). PUR. Règles : spec EFA V6.0, colonnes 6 à 33.
+import { hasValidKey } from "@/lib/siret";
 import { normalizeText } from "./operat-format";
 import type { Identifier, IdType, Structure } from "./project";
 
@@ -12,13 +13,6 @@ export const ID_TYPES: Record<IdRole, IdType[]> = {
 /** Intitulé d'un particulier quand le type est AUTRE ; l'identifiant est alors le courriel du compte OPERAT. */
 export const PERSON = "PP";
 const FORBIDDEN_LABELS = ["SIREN", "SIRET", "RNA", "REF_ETAT", "PERSONNE PHYSIQUE"];
-
-/** Clé de contrôle (Luhn) d'un SIREN ou d'un SIRET ; les SIRET de La Poste suivent une autre règle. */
-export function hasValidKey(digits: string): boolean {
-  if (digits.startsWith("356000000")) return true;
-  const sum = [...digits].reverse().reduce((s, c, i) => s + (i % 2 === 0 ? Number(c) : [0, 2, 4, 6, 8, 1, 3, 5, 7, 9][Number(c)]), 0);
-  return sum % 10 === 0;
-}
 
 const PATTERNS: Partial<Record<IdType, [RegExp, string]>> = {
   SIREN: [/^\d{9}$/, "un SIREN compte 9 chiffres."],
