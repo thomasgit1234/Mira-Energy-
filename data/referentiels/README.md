@@ -26,6 +26,11 @@ Import : `npm run db:import` (idempotent).
   (971 à 976), la colonne donne le nom du territoire : la zone est traitée comme « non définie ».
 - Pas importée en base : lue à la demande ; `npm run db:import` se contente de la vérifier.
 
+## `operat/stations_meteo_OPERAT_v9.0.csv` et `operat/spec/` — export OPERAT
+- **Source** : ADEME, pack Mira du 09/10/2026. 169 stations météo (onglet 6 du document V9.0) ; description des colonnes des CSV
+  d'import EFA V6.0 (44) et CONSOMMATIONS V9.0 (173).
+- Stations lues à la demande par `src/modules/export/stations-source.ts`. Les `spec/` servent aux tests : nos en-têtes leur sont comparés.
+
 ## `operat/cabs_CAP18_restauration.json` — valeurs absolues Cabs RÉELLES
 Arrêté du 1er août 2025 « valeurs absolues VI », catégorie CAP18 uniquement. Lu par `src/modules/conformite/cabs-source.ts`.
 
