@@ -10,4 +10,10 @@ export { buildEnergyCurves, pointsOfYear, segments, curveGaps, yearRanges, niceM
 export type { CurveRecord, CurvePoint, CurveYear, EnergyCurve, EnergyCurves } from "./curves";
 export { loadEnergyCurves } from "./curves-repository";
 export type { EnergyCurvesContext } from "./curves-repository";
+export { KIND_LABELS, parsePropaneInvoice, checkInvoice } from "./propane-invoice";
+export type { ExtractedInvoice, InvoiceKind, PageResult } from "./propane-invoice";
+export { PROPANE_KWH_PER_KG, PROPANE_FACTOR_SOURCE, checkDelivery, findDuplicates, spreadDeliveries } from "./propane-consumption";
+export type { Delivery, DeliveryText, DeliveryIssue, DuplicateKind, PropaneUse } from "./propane-consumption";
+export { MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, extractInvoices, saveDeliveries } from "./invoice-repository";
+export type { ExtractionResult } from "./invoice-repository";
 export type { CollecteContext, CollectedYear, MonthState, YearState, SaveReport, ImportResult } from "./repository";

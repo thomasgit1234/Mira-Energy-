@@ -32,6 +32,17 @@ Les 5 modes de collecte des consommations (PDF, saisie, email, export, API simul
 les kWh de la facture de livraison (aucune conversion kg ou litres → kWh dans l'application). Import CSV : colonne énergie
 « électricité », « gaz », « propane » ou « GPL ».
 
+## Factures PDF de propane (tâche 2.1, page /collecte/factures)
+| Fichier | Rôle |
+|---|---|
+| `invoice-pdf.ts` | PDF → lignes de texte par page (position des mots). Ne connaît aucune mise en page. Le PDF n'est ni conservé ni envoyé ailleurs. |
+| `propane-invoice.ts` | **Pur. Seul fichier qui connaît la mise en page Butagaz** : date, numéro, bon, litres, masse volumique, totaux, type de facture ; recoupements (litres × masse volumique = tonnes, HT + TVA = TTC). Valeur non lue = null + signalée. |
+| `propane-consumption.ts` | **Pur.** Contrôle d'une livraison, doublons, répartition par jour entre deux livraisons (D23), kWh. |
+| `invoice-repository.ts` | Extraction (aucune écriture) ; enregistrement : tout est recontrôlé et recalculé, puis `importRows` (non validé). |
+
+Preuve : test « vérité terrain » (91 factures, 15 colonnes), exécuté si `data/prive/factures-propane/` existe, ignoré sinon.
+**Ces factures sont internes : jamais dans le dépôt.** Ajouter un fournisseur = un nouveau lecteur à côté de `propane-invoice.ts`.
+
 ## Règles
 - Le code métier vit dans `src/modules/collecte/` ; ne modifiez pas les autres modules sans PR dédiée.
 - Pour changer le schéma de base : PR séparée, label `schema` (voir docs/CONVENTIONS.md).
