@@ -1,8 +1,9 @@
-// API des factures PDF de propane (tâche 2.1).
+// API des factures PDF, propane et gaz naturel (tâche 2.1).
 //   POST /api/collecte/factures  (multipart, champ « files ») → factures lues, rien n'est enregistré
-//   PUT  /api/collecte/factures  { efaId, deliveries: [{ date, litres, density }] } → mois enregistrés, TOUJOURS non validés
+//   PUT  /api/collecte/factures  { efaId, deliveries: [{ date, litres, density }] } → propane : mois enregistrés, TOUJOURS non validés
+//   PUT  /api/collecte/factures  { efaId, periods: [{ from, to, kwh }] }              → gaz naturel : idem
 import { NextResponse } from "next/server";
-import { CollecteError, MAX_TOTAL_BYTES, extractInvoices, saveDeliveries } from "@/modules/collecte";
+import { CollecteError, MAX_TOTAL_BYTES, extractInvoices, saveDeliveries, saveGasPeriods } from "@/modules/collecte";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,9 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    return NextResponse.json({ ok: true, ...(await saveDeliveries(await request.json().catch(() => null))) });
+    const body: unknown = await request.json().catch(() => null);
+    const isGas = typeof body === "object" && body !== null && "periods" in body;
+    return NextResponse.json({ ok: true, ...(await (isGas ? saveGasPeriods(body) : saveDeliveries(body))) });
   } catch (e) {
     return fail(e);
   }

@@ -76,7 +76,7 @@ export function parsePropaneInvoice(lines: string[], file: string, page: number)
   const start = lines.findIndex((l) => /^DESIGNATION\b/.test(l));
   const end = lines.findIndex((l) => /\bTOTAL soumis à TVA\b/i.test(l));
   if (!lines.some((l) => /BUTAGAZ/i.test(l)) || start < 0 || end < start) {
-    return fail("Facture non reconnue : seules les factures Butagaz de propane en citerne sont lues. Utilisez la saisie manuelle.");
+    return fail("Facture non reconnue : seules les factures Butagaz (propane en citerne) et Gaz de France / GDF SUEZ / ENGIE (gaz naturel) sont lues. Utilisez la saisie manuelle.");
   }
 
   const head = lines.slice(0, start);

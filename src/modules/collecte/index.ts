@@ -16,6 +16,15 @@ export { KIND_LABELS, parsePropaneInvoice, checkInvoice } from "./propane-invoic
 export type { ExtractedInvoice, InvoiceKind, PageResult } from "./propane-invoice";
 export { PROPANE_KWH_PER_KG, PROPANE_FACTOR_SOURCE, checkDelivery, findDuplicates, spreadDeliveries } from "./propane-consumption";
 export type { Delivery, DeliveryText, DeliveryIssue, DuplicateKind, PropaneUse } from "./propane-consumption";
-export { MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, extractInvoices, saveDeliveries } from "./invoice-repository";
+export { GAS_KIND_LABELS, isGasInvoice, parseGasInvoices, checkGasInvoice } from "./gas-invoice";
+export type { GasInvoice, GasInvoiceKind, GasLine } from "./gas-invoice";
+export { buildGasPeriods, checkPeriod, findOverlaps, spreadPeriods } from "./gas-consumption";
+export type { GasPeriod, GasUse, Period, PeriodText } from "./gas-consumption";
+export { parseEnedisRows, sumSites, checkAnnual, spreadYear } from "./enedis-source";
+export type { EnedisFile, EnedisSite, AnnualRow } from "./enedis-source";
+export { extractEnedis, saveEnedis } from "./enedis-repository";
+export { loadDeletable, removeConsumptions, backupCsv } from "./deletion";
+export type { DeletableGroup, DeletableContext } from "./deletion";
+export { MAX_FILES, MAX_FILE_BYTES, MAX_TOTAL_BYTES, extractInvoices, saveDeliveries, saveGasPeriods } from "./invoice-repository";
 export type { ExtractionResult } from "./invoice-repository";
 export type { CollecteContext, CollectedYear, MonthState, YearState, SaveReport, ImportResult } from "./repository";

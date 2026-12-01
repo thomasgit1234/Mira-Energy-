@@ -32,13 +32,14 @@ export default async function Page({ searchParams }: PageProps) {
       <div className={styles.actions}>
         <Link href="/collecte/saisie" className={styles.primary}>Saisie manuelle (2.2)</Link>
         <Link href="/collecte/import" className={styles.secondary}>Import CSV (2.1)</Link>
-        <Link href="/collecte/factures" className={styles.secondary}>Factures PDF (2.1)</Link>
+        <Link href="/collecte/factures" className={styles.secondary}>Factures PDF : gaz, propane (2.1)</Link>
+        <Link href="/collecte/enedis" className={styles.secondary}>Électricité : export Enedis (2.1)</Link>
         <Link href="/collecte/historique" className={styles.secondary}>E-mail au gestionnaire de réseau (2.3)</Link>
         <Link href="/collecte/email" className={styles.secondary}>E-mail au fournisseur (2.3)</Link>
       </div>
 
       <h2>Données déjà collectées</h2>
-      <p><Link href="/collecte/courbes">Voir les courbes, énergie par énergie →</Link></p>
+      <p><Link href="/collecte/courbes">Voir les courbes, énergie par énergie →</Link> · <Link href="/collecte/suppression">Supprimer des consommations…</Link></p>
       {problem && <p role="alert" style={{ color: "#b3261e" }}>{problem}</p>}
       {context && context.collected.length === 0 && <p className={styles.empty}>Aucune consommation pour l&apos;instant. Commencez par une saisie manuelle.</p>}
       {context && context.collected.length > 0 && (
@@ -51,7 +52,7 @@ export default async function Page({ searchParams }: PageProps) {
               <tr key={`${c.year}-${c.energyType}`}>
                 <td>{c.year}</td>
                 <td>{ENERGY_LABELS[c.energyType]}</td>
-                <td>{c.sources.map((s) => SOURCE_LABELS[s] ?? s).join(", ")}</td>
+                <td>{c.sources.map((s) => SOURCE_LABELS[s] ?? s).join(", ")}{c.annualSpread && <span className={styles.hintSmall}> — annuel réparti par jour (profil mensuel forfaitaire)</span>}</td>
                 <td className={styles.num}>{c.monthCount} / 12</td>
                 <td className={styles.num}>{c.validatedCount} / {c.monthCount}</td>
                 <td className={styles.num}>{nf.format(c.totalKwh)}</td>
