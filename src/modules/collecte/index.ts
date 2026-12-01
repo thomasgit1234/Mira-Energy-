@@ -5,6 +5,8 @@ export { parseKwh, validateManualEntry, isEnergyType, MONTH_LABELS, ENERGY_LABEL
 export type { EntryIssue, ManualEntryInput, ManualEntryResult } from "./manual";
 export { parseConsumptionCsv, validateImportRows, groupForSave, parseMonth, parseEnergy, decodeCsvBytes, toImportSaveInputs, summarizeImport, MAX_IMPORT_ROWS } from "./csv-import";
 export type { RawRow, ParsedFile, RowIssue, RowValue, CheckedRow, ImportBatch, ImportCheck, BatchResult, ImportSummary } from "./csv-import";
+export { buildHistoryRequest, checkMeterId, normalizeMeterId, NETWORKS, PROPANE_NOTE, DEFAULT_RANGE, MIRA_DOMAINS } from "./history-request";
+export type { NetworkEnergy, HistoryRequestInput, HistoryRequest, RequestIssue } from "./history-request";
 export { loadCollecteContext, loadYear, saveManualEntry, importRows, assertEfaOwnedByCurrentUser, CollecteError } from "./repository";
 export { buildEnergyCurves, pointsOfYear, segments, curveGaps, yearRanges, niceMax } from "./curves";
 export type { CurveRecord, CurvePoint, CurveYear, EnergyCurve, EnergyCurves } from "./curves";
