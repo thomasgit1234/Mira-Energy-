@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: PageProps) {
       <h1>Courbes par énergie</h1>
       <EfaSelector back="/collecte/courbes" efaId={efaId} />
       <p>
-        Consommations telles que renseignées : kWh d&apos;énergie finale, brutes, sans correction du climat. Un mois absent laisse un trou
+        Consommations telles que renseignées : kWh des factures (gaz en PCS), sans coefficient ni correction du climat. Un mois absent laisse un trou
         dans la courbe. Les données du site de démonstration sont fictives.
       </p>
       {problem && <p role="alert" style={{ color: "#b3261e" }}>{problem}</p>}

@@ -31,7 +31,7 @@ Les 5 modes de collecte des consommations (PDF, saisie, email, export, API simul
 - `EnergyCurvesView.tsx` : toute la période ou une année (avec année de comparaison), même échelle en option, survol et clavier,
   point creux = mois non validé, tableau des valeurs. Recette : `docs/RECETTE-COURBES.md`.
 ## Énergies
-Électricité, gaz naturel et propane (`ENERGY_TYPES`, `src/lib/domain.ts`), toujours en **kWh d'énergie finale** : pour le propane,
+Électricité, gaz naturel et propane (`ENERGY_TYPES`, `src/lib/domain.ts`), en **kWh de la facture** (gaz PCS) ; coefficients d'énergie finale appliqués à l'addition (D25) : pour le propane,
 en saisie manuelle et en CSV on donne directement des kWh ; seule la page des factures convertit les kg (D23). Import CSV : colonne énergie
 « électricité », « gaz », « propane » ou « GPL ».
 
