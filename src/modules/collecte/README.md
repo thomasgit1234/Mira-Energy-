@@ -29,7 +29,7 @@ Les 5 modes de collecte des consommations (PDF, saisie, email, export, API simul
   point creux = mois non validé, tableau des valeurs. Recette : `docs/RECETTE-COURBES.md`.
 ## Énergies
 Électricité, gaz naturel et propane (`ENERGY_TYPES`, `src/lib/domain.ts`), toujours en **kWh d'énergie finale** : pour le propane,
-les kWh de la facture de livraison (aucune conversion kg ou litres → kWh dans l'application). Import CSV : colonne énergie
+en saisie manuelle et en CSV on donne directement des kWh ; seule la page des factures convertit les kg (D23). Import CSV : colonne énergie
 « électricité », « gaz », « propane » ou « GPL ».
 
 ## Factures PDF de propane (tâche 2.1, page /collecte/factures)
