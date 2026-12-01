@@ -27,6 +27,10 @@ Les 5 modes de collecte des consommations (PDF, saisie, email, export, API simul
 - `curves-repository.ts` : lecture seule ; accès et EFA choisie = ceux de `loadCollecteContext`.
 - `EnergyCurvesView.tsx` : toute la période ou une année (avec année de comparaison), même échelle en option, survol et clavier,
   point creux = mois non validé, tableau des valeurs. Recette : `docs/RECETTE-COURBES.md`.
+## Énergies
+Électricité, gaz naturel et propane (`ENERGY_TYPES`, `src/lib/domain.ts`), toujours en **kWh d'énergie finale** : pour le propane,
+les kWh de la facture de livraison (aucune conversion kg ou litres → kWh dans l'application). Import CSV : colonne énergie
+« électricité », « gaz », « propane » ou « GPL ».
 
 ## Règles
 - Le code métier vit dans `src/modules/collecte/` ; ne modifiez pas les autres modules sans PR dédiée.
