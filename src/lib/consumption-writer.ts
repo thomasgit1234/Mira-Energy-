@@ -116,3 +116,49 @@ export async function saveConsumption(rawInput: SaveConsumptionInput): Promise<S
     return { consumptionId: consumption.id, writtenMonths: plan.toWrite.map((m) => m.month), skipped: plan.skipped };
   });
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------
+// SUPPRESSION (seul endroit qui supprime des consommations). Une sélection = une année × une énergie × une origine.
+// Un mois validé n'est supprimé que si includeValidated est demandé explicitement.
+export const deleteConsumptionSchema = z.object({
+  efaId: z.string().min(1),
+  selections: z
+    .array(z.object({ year: z.number().int().min(1900).max(2200), energyType: z.string().min(1).max(40), source: z.string().min(1).max(40) }))
+    .min(1)
+    .max(2000),
+  includeValidated: z.boolean(),
+});
+
+export type DeleteConsumptionInput = z.input<typeof deleteConsumptionSchema>;
+export type DeleteConsumptionResult = { deletedMonths: number; keptValidated: number; deletedYears: number };
+
+/** Tout ou rien (transaction) : en cas d'erreur, rien n'est supprimé. */
+export async function deleteConsumption(rawInput: DeleteConsumptionInput): Promise<DeleteConsumptionResult> {
+  const input = deleteConsumptionSchema.parse(rawInput);
+  return db.$transaction(
+    async (tx) => {
+      const result: DeleteConsumptionResult = { deletedMonths: 0, keptValidated: 0, deletedYears: 0 };
+      for (const s of input.selections) {
+        const consumption = await tx.consumption.findUnique({
+          where: { efaId_year_energyType: { efaId: input.efaId, year: s.year, energyType: s.energyType } },
+          select: { id: true },
+        });
+        if (!consumption) continue;
+        const mine = { consumptionId: consumption.id, source: s.source };
+        result.deletedMonths += (await tx.consumptionMonth.deleteMany({ where: input.includeValidated ? mine : { ...mine, validated: false } })).count;
+        if (!input.includeValidated) result.keptValidated += await tx.consumptionMonth.count({ where: { ...mine, validated: true } });
+
+        // Plus aucun mois : la ligne annuelle disparaît aussi. Sinon son indicateur « validé » suit les mois restants.
+        const left = await tx.consumptionMonth.findMany({ where: { consumptionId: consumption.id }, select: { validated: true } });
+        if (left.length === 0) {
+          await tx.consumption.delete({ where: { id: consumption.id } });
+          result.deletedYears++;
+        } else {
+          await tx.consumption.update({ where: { id: consumption.id }, data: { validated: left.some((m) => m.validated) } });
+        }
+      }
+      return result;
+    },
+    { timeout: 30_000 },
+  );
+}

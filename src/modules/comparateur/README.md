@@ -13,6 +13,8 @@ Comparer les consommations **brutes** 2010–2019, suggérer l'année de référ
   elles sont affichées en lecture seule avec cette raison.
 - **Suggestion** : parmi les années éligibles, l'année la plus **consommatrice**. Aide affichée :
   « L'année où vous avez le plus consommé est souvent la plus favorable. »
+- **Somme des énergies** (D25) : kWh facturés × coefficient d'énergie finale (`src/lib/final-energy.ts`, arrêté du 10 avril 2020,
+  annexe I) : électricité × 1, gaz PCS × 0,90, propane × 1 (déjà en PCI). Une énergie absente une année est signalée, sans bloquer.
 - Comparaison et suggestion sur consommations **brutes** (kWh d'énergie finale, pas d'eau). La consommation **corrigée du
   climat** (module climat, D10) est affichée à côté : deux barres par année dans l'histogramme, une colonne dans le tableau.
 
