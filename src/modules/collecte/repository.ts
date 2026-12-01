@@ -29,6 +29,8 @@ export type CollectedYear = {
   validatedCount: number;
   totalKwh: number;
   sources: string[];
+  /** Vrai si des mois viennent d'un total ANNUEL réparti à parts égales par jour (export Enedis) : profil mensuel forfaitaire. */
+  annualSpread: boolean;
 };
 
 export type CollecteContext = {
@@ -96,6 +98,7 @@ export async function loadCollecteContext(efaId?: string): Promise<CollecteConte
         validatedCount: c.months.filter((m) => m.validated).length,
         totalKwh: Math.round(c.months.reduce((s, m) => s + m.kwh, 0) * 100) / 100,
         sources: [...new Set(c.months.map((m) => m.source))].sort(),
+        annualSpread: (c.data as { spread?: unknown } | null)?.spread === "ANNUAL" && c.months.some((m) => m.source === "ENEDIS_EXPORT"),
       })),
   };
 }

@@ -3,8 +3,8 @@
 Les 5 modes de collecte des consommations (PDF, saisie, email, export, API simulée).
 
 - **Piste conseillée** : T2 (+T3) (voir docs/REPARTITION.md)
-- **Pages** : `src/app/collecte/page.tsx` (accueil + données déjà collectées), `src/app/collecte/saisie/` (2.2), `src/app/collecte/import/` (2.1), `src/app/collecte/historique/` (2.3)
-- **API** : `src/app/api/collecte/consommations/route.ts` (GET / PUT), `src/app/api/collecte/import/route.ts` (POST)
+- **Pages** : `src/app/collecte/page.tsx` (accueil + données déjà collectées), `src/app/collecte/saisie/` (2.2), `src/app/collecte/import/` (2.1), `src/app/collecte/factures/` et `src/app/collecte/enedis/` (2.1), `src/app/collecte/suppression/`, `src/app/collecte/historique/` (2.3)
+- **API** : `src/app/api/collecte/consommations/route.ts` (GET / PUT / DELETE), `src/app/api/collecte/import/route.ts` (POST), `factures/route.ts` et `enedis/route.ts` (POST lecture, PUT enregistrement)
 - **Contrat de données** : TOUT passe par saveConsumption (src/lib/consumption-writer.ts)
 
 ## Fichiers
@@ -45,6 +45,19 @@ en saisie manuelle et en CSV on donne directement des kWh ; seule la page des fa
 
 Preuve : test « vérité terrain » (91 factures, 15 colonnes), exécuté si `data/prive/factures-propane/` existe, ignoré sinon.
 **Ces factures sont internes : jamais dans le dépôt.** Ajouter un fournisseur = un nouveau lecteur à côté de `propane-invoice.ts`.
+
+## Factures de gaz naturel, export Enedis, suppression (D24)
+| Fichier | Rôle |
+|---|---|
+| `gas-invoice.ts` | **Pur. Seul fichier qui connaît la mise en page Gaz de France / GDF SUEZ / ENGIE** : lignes principales, totaux, recoupements. Sous-lignes et TICGN non comptées. |
+| `gas-consumption.ts` | **Pur.** Périodes retenues (relevés), recouvrements refusés, répartition par jour, mois complets. |
+| `GasReview.tsx` | Relecture du gaz, affichée par `InvoiceForm.tsx` (même page que le propane, reconnu par le contenu). |
+| `xlsx-reader.ts` | Première feuille d'un .xlsx → texte (serveur, sans dépendance). Ne connaît aucun format métier. |
+| `enedis-source.ts` | **Pur. Seul fichier qui connaît l'export Enedis** : colonnes `AAAA_kWh` détectées, somme des PRM, année → 12 mois (forfait par jour). |
+| `enedis-repository.ts`, `EnedisForm.tsx` | Lecture, enregistrement (source ENEDIS_EXPORT, non validé), écran. PRM et titulaire non enregistrés. |
+| `deletion-rules.ts`, `deletion.ts`, `DeletionForm.tsx` | Sélection, aperçu, sauvegarde CSV ; accès et confirmation. La suppression est `deleteConsumption` (src/lib/consumption-writer.ts), tout ou rien. |
+
+Recette : `docs/RECETTE-GAZ-ELEC-SUPPRESSION.md`. Jeux internes : `data/prive/factures-gaz/`, `data/prive/enedis/`, jamais dans le dépôt.
 
 ## Règles
 - Le code métier vit dans `src/modules/collecte/` ; ne modifiez pas les autres modules sans PR dédiée.

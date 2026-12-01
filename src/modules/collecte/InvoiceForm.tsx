@@ -1,13 +1,15 @@
 "use client";
-// Tâche 2.1 — factures PDF de propane : lecture (serveur), relecture et correction, puis enregistrement.
+// Tâche 2.1 — factures PDF (propane ici, gaz naturel dans GasReview.tsx) : lecture (serveur), relecture et correction, puis enregistrement.
 // Rien n'est enregistré avant le clic ; le serveur recontrôle et recalcule tout (mêmes fonctions : propane-consumption.ts).
 import { useRef, useState } from "react";
 import styles from "./Collecte.module.css";
+import { GasReview } from "./GasReview";
 import { MONTH_LABELS } from "./manual";
 import {
   PROPANE_FACTOR_SOURCE, checkDelivery, findDuplicates, spreadDeliveries, type Delivery, type DeliveryText, type DuplicateKind,
 } from "./propane-consumption";
 import { KIND_LABELS, type ExtractedInvoice, type InvoiceKind } from "./propane-invoice";
+import { GAS_KIND_LABELS, type GasInvoiceKind } from "./gas-invoice";
 import type { ExtractionResult } from "./invoice-repository";
 import type { ImportResult } from "./repository";
 
@@ -17,6 +19,7 @@ const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 });
 const nf0 = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const text = (v: number | null) => (v === null ? "" : String(v).replace(".", ","));
 const OTHER_KINDS: InvoiceKind[] = ["ABONNEMENT", "CONTROLE", "MISE_EN_SERVICE", "AUTRE"];
+const GAS_KINDS: GasInvoiceKind[] = ["RELEVE", "ESTIMATION", "REGULARISATION", "MISE_EN_SERVICE", "AUTRE"];
 
 function toRows(invoices: ExtractedInvoice[]): Row[] {
   const list = invoices.filter((i) => i.kind === "LIVRAISON").sort((a, b) => (a.deliveryDate ?? "").localeCompare(b.deliveryDate ?? ""));
@@ -99,7 +102,7 @@ export function InvoiceForm({ efaId }: { efaId: string }) {
   }
 
   return (
-    <section aria-label="Factures de propane">
+    <section aria-label="Factures de gaz et de propane">
       <div className={styles.toolbar}>
         <label>Factures PDF (une ou plusieurs)
           <input ref={input} type="file" accept=".pdf,application/pdf" multiple data-testid="invoice-files" disabled={busy !== null} onChange={(e) => onFiles(e.target.files)} />
@@ -107,8 +110,8 @@ export function InvoiceForm({ efaId }: { efaId: string }) {
         {extraction && <button type="button" className={styles.secondary} onClick={reset}>Recommencer</button>}
       </div>
       <p className={styles.hintSmall}>
-        Factures Butagaz de propane en citerne. Les PDF sont lus sur le serveur de l&apos;application, sans service extérieur, et ne sont pas
-        conservés. Pour compléter un historique déjà importé, joignez aussi la dernière facture déjà enregistrée : elle sert de point de départ.
+        Gaz naturel : Gaz de France, GDF SUEZ, ENGIE. Propane en citerne : Butagaz. Les PDF sont lus sur le serveur de l&apos;application, sans service extérieur, et ne sont pas
+        conservés. Propane : pour compléter un historique déjà importé, joignez aussi la dernière facture déjà enregistrée : elle sert de point de départ.
       </p>
       {busy === "read" && <p role="status">Lecture des factures…</p>}
       {error && <p className={styles.msgErr} role="alert">{error}</p>}
@@ -117,11 +120,15 @@ export function InvoiceForm({ efaId }: { efaId: string }) {
         <>
           <div className={styles.summary} role="status" data-testid="extraction-summary">
             <div><span className={styles.k}>Pages lues</span><strong data-testid="page-count">{extraction.pageCount}</strong></div>
-            <div><span className={styles.k}>Livraisons</span><strong data-testid="delivery-count">{rows.length}</strong></div>
+            {extraction.gas.length > 0 && <div><span className={styles.k}>Factures de gaz</span><strong data-testid="gas-count">{extraction.gas.length}</strong></div>}
+            {GAS_KINDS.map((k) => ({ k, n: extraction.gas.filter((i) => i.kind === k).length })).filter((x) => x.n > 0).map(({ k, n }) => (
+              <div key={k}><span className={styles.k}>Gaz : {GAS_KIND_LABELS[k]}</span><strong data-testid={`gas-${k}`}>{n}</strong></div>
+            ))}
+            {rows.length > 0 && <div><span className={styles.k}>Livraisons de propane</span><strong data-testid="delivery-count">{rows.length}</strong></div>}
             {OTHER_KINDS.map((k) => ({ k, n: extraction.invoices.filter((i) => i.kind === k).length })).filter((x) => x.n > 0).map(({ k, n }) => (
               <div key={k}><span className={styles.k}>{KIND_LABELS[k]}</span><strong>{n}</strong></div>
             ))}
-            <div><span className={styles.k}>À relire</span><strong data-testid="review-count">{rows.filter((r) => r.duplicate !== null || r.invoice.issues.length > 0 || !checks.get(r.key)!.ok).length}</strong></div>
+            <div><span className={styles.k}>À relire</span><strong data-testid="review-count">{extraction.gas.filter((i) => i.issues.length > 0).length + rows.filter((r) => r.duplicate !== null || r.invoice.issues.length > 0 || !checks.get(r.key)!.ok).length}</strong></div>
             {extraction.rejected.length > 0 && <div><span className={styles.k}>Non lues</span><strong data-testid="rejected-count">{extraction.rejected.length}</strong></div>}
           </div>
           {extraction.rejected.length > 0 && (
@@ -132,9 +139,11 @@ export function InvoiceForm({ efaId }: { efaId: string }) {
         </>
       )}
 
+      {extraction && extraction.gas.length > 0 && <GasReview efaId={efaId} invoices={extraction.gas} />}
+
       {rows.length > 0 && (
         <>
-          <h2>Relecture des livraisons</h2>
+          <h2>Propane : relecture des livraisons</h2>
           <p className={styles.hintSmall}>Corrigez une valeur ou décochez une ligne. Abonnements, contrôles et frais n&apos;ont pas de quantité : ils sont ignorés.</p>
           <div className={styles.scroll} style={{ maxHeight: 460, overflowY: "auto" }}>
             <table className={styles.table} data-testid="deliveries">
@@ -166,7 +175,7 @@ export function InvoiceForm({ efaId }: { efaId: string }) {
             </table>
           </div>
 
-          <h2>Consommation estimée</h2>
+          <h2>Propane : consommation estimée</h2>
           <p className={styles.hintSmall}>
             Une livraison n&apos;est pas la consommation du mois. Hypothèse à confirmer avec Mira : chaque livraison remplace le propane consommé
             depuis la précédente, réparti à parts égales sur les jours. La première livraison ne fait que remplir la citerne. Seuls les mois
