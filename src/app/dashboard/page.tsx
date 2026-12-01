@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 const ENERGY_LABELS: Record<string, string> = { ELECTRICITY: "électricité", GAS: "gaz naturel", PROPANE: "propane" };
 const STEP_MARK: Record<StepState, { cls: string; mark: string }> = {
   FAIT: { cls: styles.stepDone, mark: "✓" },
+  PRET: { cls: styles.stepDone, mark: "→" },
   A_FAIRE: { cls: styles.stepTodo, mark: "!" },
   INDISPONIBLE: { cls: styles.stepNa, mark: "—" },
 };

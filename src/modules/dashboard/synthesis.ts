@@ -162,8 +162,9 @@ export type FollowUpSection = {
   stationLabel: string | null;
 };
 
-export type StepId = "batiment" | "surfaces" | "consommations" | "correction" | "reference" | "conformite";
-export type StepState = "FAIT" | "A_FAIRE" | "INDISPONIBLE";
+export type StepId = "batiment" | "surfaces" | "consommations" | "correction" | "reference" | "conformite" | "export";
+/** PRET : utilisable, mais Mira ne peut pas savoir si c'est fait (dépôt sur OPERAT). */
+export type StepState = "FAIT" | "PRET" | "A_FAIRE" | "INDISPONIBLE";
 export type Step = { id: StepId; label: string; state: StepState; detail: string; href: string | null };
 
 export type Synthesis = {
@@ -183,7 +184,7 @@ export type Synthesis = {
   nextAction: { action: Action; reason: string; code: EmptyCode | null };
 };
 
-export const STATE_LABELS: Record<StepState, string> = { FAIT: "Fait", A_FAIRE: "À faire", INDISPONIBLE: "Indisponible" };
+export const STATE_LABELS: Record<StepState, string> = { FAIT: "Fait", PRET: "Prêt", A_FAIRE: "À faire", INDISPONIBLE: "Indisponible" };
 
 export const DASHBOARD_BANNER = "Données de consommation fictives. Site de démonstration fictif (Laon).";
 export const DATA_ORIGIN = {
@@ -421,6 +422,14 @@ export function buildSynthesis(inputs: DashboardInputs, now = new Date()): Synth
     detail: isUnavailable ? "Données indisponibles." : problem ? problem.message : done,
   });
   const followEmpty = "empty" in follow ? follow.empty : null;
+  // Fin du parcours : l'export contrôle lui-même le détail ; ici, seulement le minimum pour commencer.
+  const hasConsumption = climat.ok && climat.data.rows.some((r) => r.consumptionKwh !== null);
+  const exportReady = surfaces.ok && !surfaceProblem && hasConsumption;
+  const exportStep: Step = {
+    id: "export", label: "Fichiers OPERAT", href: "/export",
+    state: !surfaces.ok || !climat.ok ? "INDISPONIBLE" : exportReady ? "PRET" : "A_FAIRE",
+    detail: !surfaces.ok || !climat.ok ? "Données indisponibles." : exportReady ? "CSV EFA et consommations à compléter et télécharger." : "En attente des surfaces et d'une consommation.",
+  };
   const steps: Step[] = [
     // Pas de lien : le module bâtiment n'est encore qu'un squelette.
     stepOf("batiment", "Bâtiment et EFA", null, unavailable(site), null,
@@ -439,13 +448,14 @@ export function buildSynthesis(inputs: DashboardInputs, now = new Date()): Synth
       conformite.ok && conformite.data.verdict.main.status === "INDETERMINE"
         ? empty("ERREUR", conformite.data.verdict.main.message, HOME) : null,
       conformite.ok ? `Verdict 2030 : ${STATUS_LABELS[conformite.data.verdict.main.status]}.` : ""),
+    exportStep,
   ];
 
   const empties = sortEmpties(all);
   const first = empties[0];
   const nextAction = first
     ? { action: first.action, reason: first.message, code: first.code }
-    : { action: { label: "Voir le détail de la conformité", href: "/conformite" }, reason: "Toutes les étapes sont faites.", code: null };
+    : { action: { label: "Préparer les fichiers OPERAT", href: "/export" }, reason: "Toutes les étapes sont faites : il reste à déclarer sur OPERAT.", code: null };
 
   return { sections: { site: siteSection, verdict, objectives, followUp, timeline, comparison }, steps, empties, nextAction };
 }

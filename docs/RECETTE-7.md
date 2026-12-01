@@ -33,7 +33,7 @@ retenir 2013 dans /comparateur (voir RECETTE-6).
 | 4 | Verdict 2030 | **✓ CONFORME** (icône et texte), « Conforme par l'objectif en valeur absolue (Cabs) », méthode retenue et voie la plus favorable : Cabs | ☐ |
 | 5 | Objectifs | référence **2013**, Créf **52 800 kWh**, Crelat **31 680 / 26 400 / 21 120 kWh**, Cabs **278 400 kWh/an** | ☐ |
 | 6 | Consommation suivie | **2025** · Consommation brute **40 500 kWh** · Consommation corrigée **41 651 kWh** · **34,71 kWh/m²** corrigés ; « Correction climatique automatique (station Saint-Quentin) » ; aucun « DJU » | ☐ |
-| 7 | Chaîne | 6 étapes « ✓ Fait » (dont « Correction climatique ») ; « Bâtiment et EFA » sans lien, les 5 autres avec « Ouvrir » | ☐ |
+| 7 | Chaîne | 6 étapes « ✓ Fait » (dont « Correction climatique ») puis « Fichiers OPERAT » « → Prêt » ; « Bâtiment et EFA » sans lien, les 6 autres avec « Ouvrir » | ☐ |
 | 8 | Encadrés | « Données réelles et sourcées » (station Saint-Quentin, Cabs, OPERAT) et « Données fictives » (dont les parts chauffage, hypothèses) | ☐ |
 | 9 | Mise en page | En haut : verdict 2030 (✓ CONFORME, barres « Crelat 2030 » : ✗ dépassé de 8 820 kWh et « Cabs » : ✓ marge 237 900 kWh) à côté de 4 indicateurs (Consommation 2025 **40 500 kWh**, Depuis 2013 **−23,3 %**, Objectif 2030 retenu **278 400 kWh** · Cabs · marge 237 900 kWh, Intensité corrigée **34,71 kWh/m²**). Parcours sur une ligne, frise, détails sur 3 colonnes, comparatif, origine des données. 1 280 px : sans défilement horizontal ; mobile (375 px) : une colonne | ☐ |
 

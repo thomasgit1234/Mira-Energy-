@@ -12,6 +12,7 @@ const NAV = [
   { href: "/climat", label: "Climat" },
   { href: "/comparateur", label: "Année de référence" },
   { href: "/conformite", label: "Conformité" },
+  { href: "/export", label: "Export OPERAT" },
 ] as const;
 
 export function AppHeader() {
