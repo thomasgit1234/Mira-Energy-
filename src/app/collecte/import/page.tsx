@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: PageProps) {
       ) : (
         <p role="alert" style={{ color: "#b3261e" }}>{problem}</p>
       )}
-      <p className="hint">Import PDF (lecture automatique de factures) : prévu, hors démo.</p>
+      <p className="hint">Factures de propane en PDF : <Link href="/collecte/factures">lecture automatique</Link>.</p>
     </main>
   );
 }

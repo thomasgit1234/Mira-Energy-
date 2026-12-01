@@ -32,9 +32,13 @@ export default async function Page({ searchParams }: PageProps) {
       <div className={styles.actions}>
         <Link href="/collecte/saisie" className={styles.primary}>Saisie manuelle (2.2)</Link>
         <Link href="/collecte/import" className={styles.secondary}>Import CSV (2.1)</Link>
+        <Link href="/collecte/factures" className={styles.secondary}>Factures PDF (2.1)</Link>
+        <Link href="/collecte/historique" className={styles.secondary}>E-mail au gestionnaire de réseau (2.3)</Link>
+        <Link href="/collecte/email" className={styles.secondary}>E-mail au fournisseur (2.3)</Link>
       </div>
 
       <h2>Données déjà collectées</h2>
+      <p><Link href="/collecte/courbes">Voir les courbes, énergie par énergie →</Link></p>
       {problem && <p role="alert" style={{ color: "#b3261e" }}>{problem}</p>}
       {context && context.collected.length === 0 && <p className={styles.empty}>Aucune consommation pour l&apos;instant. Commencez par une saisie manuelle.</p>}
       {context && context.collected.length > 0 && (
@@ -57,7 +61,9 @@ export default async function Page({ searchParams }: PageProps) {
         </table>
       )}
 
-      <p className="hint">Prévus, hors démo : demande d&apos;historique par email (2.3), guide d&apos;export espace client (2.4), API ACD simulée (2.5).</p>
+      <p className="hint">
+        Prochainement : guide d&apos;export espace client Enedis/GRDF (2.4) et API ACD simulée (2.5).
+      </p>
     </main>
   );
 }
