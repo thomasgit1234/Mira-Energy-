@@ -8,8 +8,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <body>
-        <AppHeader />
-        <div id="contenu">{children}</div>
+        <div className="app-shell">
+          <AppHeader />
+          <div id="contenu" className="app-main">{children}</div>
+        </div>
       </body>
     </html>
   );

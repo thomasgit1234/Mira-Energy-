@@ -29,8 +29,8 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <main className="page">
-      <Link href="/collecte" className="back">← Collecte des données</Link>
-      <p className="eyebrow">Tâche 2.2 · Collecte, mode 2</p>
+      <Link href="/collecte" className="back">← Consommations</Link>
+      <p className="eyebrow">Consommations</p>
       <h1>Saisie manuelle</h1>
       <EfaSelector back="/collecte/saisie" efaId={efaId} />
       <p>Saisissez les consommations mensuelles (en kWh) relevées sur vos factures, pour une année et une énergie.</p>

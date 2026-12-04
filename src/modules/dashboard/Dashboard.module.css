@@ -6,7 +6,8 @@
 .pageHead h1 { margin-bottom: 2px; }
 .subtitle { margin: 0; color: var(--muted); }
 .subtitle strong { color: var(--ink); font-weight: 600; }
-.banner { margin: 0 0 6px; padding: 5px 12px; border-radius: 999px; border: 1px dashed #c08a2c; background: #fdf6e8; color: #7a4f10; font-size: .82rem; font-weight: 600; }
+.banner { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 6px; padding: 4px 12px; border-radius: 999px; border: 1px solid #ecd9b4; background: #fcf6ea; color: #7a5212; font-size: .78rem; font-weight: 600; }
+.banner::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d9a441; flex: none; }
 
 /* Cartes */
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; min-width: 0; box-shadow: var(--shadow); }
@@ -27,7 +28,7 @@
 @media (min-width: 980px) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
 .heroSide { display: grid; gap: 16px; align-content: start; min-width: 0; }
 
-.verdict { border-width: 2px; border-top-width: 6px; }
+.verdict { border-width: 1px; border-left-width: 6px; }
 .toneOk { --tone: var(--ok); --tone-soft: #eaf5f0; }
 .toneKo { --tone: var(--ko); --tone-soft: #fbeceb; }
 .toneWarn { --tone: var(--warn); --tone-soft: #fdf6e8; }
@@ -130,3 +131,12 @@ a.stepLabel:hover { color: var(--petrol); text-decoration: underline; }
 .tagNa { color: #8a5a12; border-color: #e3c58f; background: #fdf6e8; }
 details.values { margin-top: 10px; }
 details.values summary { cursor: pointer; color: var(--petrol); font-size: .9rem; }
+
+/* Refonte : avancement compact (le détail reste en info-bulle, sauf pour une étape à faire). */
+@media (min-width: 1180px) { .steps { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.step { align-items: center; box-shadow: var(--shadow); border-radius: 12px; }
+.step:not(.stepTodo) .stepBody p { display: none; }
+.stepLabel { font-size: .88rem; line-height: 1.25; }
+.sectionTitle { font-size: .78rem; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); }
+.steps .stepLabel { overflow-wrap: break-word; }
+@media (min-width: 1180px) { .steps .step { padding: 10px 12px; gap: 6px; flex-direction: column; align-items: flex-start; } .steps .stepMark { width: 22px; height: 22px; font-size: .75rem; } .steps .stepLabel { font-size: .84rem; } }

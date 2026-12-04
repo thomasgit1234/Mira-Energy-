@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { efaParam } from "@/modules/batiment";
 import { EfaSelector } from "@/modules/batiment/EfaSelector";
 import { ExportError, loadExportContext, type ExportContext } from "@/modules/export";
@@ -22,17 +21,13 @@ export default async function Page({ searchParams }: PageProps) {
   }
   return (
     <main className="page page-wide">
-      <Link href="/dashboard" className="back">← Tableau de bord</Link>
-      <p className="eyebrow">Phase 08 · Déclaration</p>
+      <p className="eyebrow">Déclaration</p>
       <h1>Fichiers pour OPERAT</h1>
       <EfaSelector back="/export" efaId={efaId} />
-      <div className={styles.banner} role="note">
-        Deux fichiers à importer sur la plateforme OPERAT, dans cet ordre :
-        <ol className={styles.steps}>
-          <li><strong>EFA</strong> : crée vos entités dans OPERAT (inutile si elles existent déjà).</li>
-          <li><strong>Consommations</strong> : un fichier par année, une fois les EFA acceptées.</li>
-        </ol>
-      </div>
+      <ol className={styles.flow} aria-label="Ordre d'import sur OPERAT">
+        <li><strong>1 · Fichier EFA</strong><span>crée les entités (inutile si elles existent déjà)</span></li>
+        <li><strong>2 · Fichier consommations</strong><span>un par année, une fois les EFA acceptées</span></li>
+      </ol>
       {context
         ? <ExportForm key={`${context.buildingId}:${context.selectedEfaId}`} context={context} />
         : <p role="alert" className={styles.error} data-testid="problem">{problem}</p>}

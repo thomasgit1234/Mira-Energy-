@@ -31,8 +31,7 @@ export default async function Page() {
 
   return (
     <main className="page">
-      <Link href="/" className="back">← Carte du projet</Link>
-      <p className="eyebrow">Tâche 9.3 · RGPD &amp; sécurité</p>
+      <p className="eyebrow">Compte et accès</p>
       <h1>Cloisonnement propriétaire / locataire</h1>
       <p>
         Chaque utilisateur ne voit que les EFA de son périmètre. La règle est appliquée par le serveur, au même endroit pour toutes

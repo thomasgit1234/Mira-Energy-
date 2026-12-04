@@ -18,6 +18,9 @@ manquante donne un message clair et **une** action, au lieu d'une page cassée o
 | `DashboardParts.tsx` | Morceaux d'affichage (composants serveur) : `VerdictHero` (statut + une barre par méthode, objectif = repère vertical), `KpiTiles`, `TimelineView`, `ComparisonView`, `Card`, `Empty`. |
 | `trajectory.ts` | **Pur.** `buildTimeline` (frise 7.2 : années avec leur rôle, jalons 2030 / 2040 / 2050) et `buildComparison` (tableau N-2 / N-1 / N, 7.3), `changePct`. Objectifs et statuts repris du verdict de la conformité, jamais recalculés. |
 | `TrajectoryChart.tsx` | Graphique SVG de la frise (rendu serveur, aucune dépendance) : barres brutes, trajectoire Crelat, seuil Cabs (ou « hors échelle »), info-bulle par barre. |
+| `building-model.ts` | **Pur.** `buildBuildingModel(surface, efas)` : niveaux de la maquette 3D (≈ 350 m² par niveau, 3 à 7, au moins un par EFA, surface non attribuée en « autres surfaces »), couleur = verdict 2030. |
+| `building-view.ts` | `loadBuildingView()` : bâtiment affiché et verdict de chaque EFA visible ; renvoie `null` au lieu d'une erreur. |
+| `Building3D.tsx` | Composant client : maquette CSS 3D (glisser pour tourner, survol = EFA mise en avant), légende cliquable qui porte l'information. |
 | `format.ts` | **Pur.** Formats français (`fmtKwh`, `fmtKwhYear`, `fmtM2`, `fmtKwhPerM2`) : espace fine insécable pour les milliers, virgule décimale. |
 | `repository.ts` | `loadDashboard()` : appelle les 5 chargeurs avec `Promise.allSettled`, classe leurs erreurs, appelle `buildSynthesis`. Ne lève jamais d'erreur, n'écrit rien. |
 | `Dashboard.module.css` | Une colonne sur mobile, deux à partir de 900 px. |

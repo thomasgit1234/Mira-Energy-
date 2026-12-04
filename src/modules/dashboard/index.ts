@@ -16,3 +16,8 @@ export type {
 export { loadDashboard } from "./repository";
 export { buildKpis } from "./kpis";
 export type { Kpis } from "./kpis";
+// Maquette 3D du bâtiment (Building3D.tsx est un composant client : l'importer directement depuis son fichier).
+export { buildBuildingModel, M2_PER_LEVEL, LEVEL_RANGE } from "./building-model";
+export type { BuildingModel, BuildingSegment, BuildingEfaInput, BuildingTone } from "./building-model";
+export { loadBuildingView } from "./building-view";
+export type { BuildingView } from "./building-view";

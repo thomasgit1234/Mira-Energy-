@@ -1,52 +1,84 @@
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/Icon";
 import { MODULES } from "@/modules/registry";
+import { buildKpis, fmtKwh, fmtKwhPerM2, loadBuildingView, loadDashboard } from "@/modules/dashboard";
+import { Building3D } from "@/modules/dashboard/Building3D";
 
-// Accueil : entrée de la démonstration (parcours de M. Dupont), puis carte du projet pour l'équipe.
-const PARCOURS = [
-  { href: "/surfaces", title: "Décrire les surfaces", text: "Surface de l'EFA répartie par activité OPERAT." },
-  { href: "/collecte", title: "Collecter les consommations", text: "Saisie manuelle ou import CSV, mois par mois." },
-  { href: "/climat", title: "Corriger du climat", text: "Méthode OPERAT, station Saint-Quentin, en arrière-plan." },
-  { href: "/comparateur", title: "Choisir l'année de référence", text: "Année complète entre 2010 et 2019." },
-  { href: "/conformite", title: "Vérifier la conformité", text: "Crelat et Cabs : conforme si au moins une est respectée." },
-  { href: "/dashboard", title: "Suivre la trajectoire", text: "Verdict 2030, frise jusqu'à 2050, comparatif annuel." },
-  { href: "/export", title: "Déclarer sur OPERAT", text: "Fichiers CSV EFA et consommations, contrôlés avant téléchargement." },
-] as const;
+// Accueil : le bâtiment en 3D, les chiffres clés de l'EFA affichée, puis le parcours en sept étapes.
+// Lecture seule ; si la base ne répond pas, les chiffres et la maquette disparaissent et le parcours reste.
+export const dynamic = "force-dynamic";
 
-export default function Home() {
+const PARCOURS: { href: string; title: string; icon: IconName }[] = [
+  { href: "/surfaces", title: "Surfaces", icon: "layers" },
+  { href: "/collecte", title: "Consommations", icon: "bolt" },
+  { href: "/climat", title: "Climat", icon: "thermo" },
+  { href: "/comparateur", title: "Année de référence", icon: "calendar" },
+  { href: "/conformite", title: "Conformité", icon: "shield" },
+  { href: "/dashboard", title: "Trajectoire", icon: "chart" },
+  { href: "/export", title: "Déclaration OPERAT", icon: "upload" },
+];
+
+const VERDICT_COLOR: Record<string, string> = { CONFORME: "var(--ok)", NON_CONFORME: "var(--ko)", INDETERMINE: "var(--warn)" };
+
+export default async function Home() {
+  const [view, dash] = await Promise.all([loadBuildingView(), loadDashboard().catch(() => null)]);
+  const kpis = dash ? buildKpis(dash) : null;
+  const verdict = dash?.sections.verdict.ok ? dash.sections.verdict.data : null;
+
   return (
     <main className="page page-wide">
       <section className="home-hero">
-        <p className="eyebrow">Décret tertiaire · prototype</p>
-        <h1>Votre bâtiment est-il en règle pour 2030 ?</h1>
-        <p className="home-lead">
-          Mira Énergie rassemble les surfaces et les consommations d&apos;une entité fonctionnelle (EFA), corrige l&apos;effet du climat et
-          calcule les objectifs Crelat et Cabs du décret tertiaire. Démonstration sur un site <strong>fictif</strong> à Laon.
-        </p>
-        <p className="home-actions">
-          <Link href="/dashboard" className="btn-primary">Ouvrir le tableau de bord</Link>
-          <Link href="/surfaces" className="btn-secondary">Commencer le parcours</Link>
-        </p>
+        <div>
+          <p className="eyebrow">Décret tertiaire · objectif 2030</p>
+          <h1>Pilotez la conformité de vos bâtiments</h1>
+          <p className="home-lead">Surfaces, consommations, objectifs et déclaration OPERAT réunis dans un seul parcours.</p>
+          <p className="home-actions">
+            <Link href="/dashboard" className="btn-primary">Tableau de bord <Icon name="arrow" size={16} /></Link>
+            <Link href="/enjeux" className="btn-secondary">Comprendre la réglementation</Link>
+          </p>
+        </div>
+        {view && <Building3D model={view.model} selectedEfaId={view.selectedEfaId} linkBase="/dashboard" caption={view.label} />}
       </section>
 
-      <h2 className="home-h2">Le parcours en sept étapes</h2>
+      {dash && (
+        <ul className="home-kpis" aria-label="Chiffres clés de l'EFA affichée">
+          <li className="home-kpi">
+            <span className="home-kpi__label">Verdict 2030</span>
+            <span className="home-kpi__value" style={{ color: verdict ? VERDICT_COLOR[verdict.status] : undefined }}>{verdict ? verdict.statusLabel : "—"}</span>
+            <span className="home-kpi__sub">{dash.sections.site.ok ? dash.sections.site.data.efaLabel : ""}</span>
+          </li>
+          <li className="home-kpi">
+            <span className="home-kpi__label">Consommation {kpis?.current?.year ?? ""}</span>
+            <span className="home-kpi__value">{fmtKwh(kpis?.current?.rawKwh ?? null)}</span>
+            <span className="home-kpi__sub">brute, toutes énergies</span>
+          </li>
+          <li className="home-kpi">
+            <span className="home-kpi__label">Objectif 2030</span>
+            <span className="home-kpi__value">{fmtKwh(kpis?.target2030?.kwh ?? null)}</span>
+            <span className="home-kpi__sub">voie la plus favorable</span>
+          </li>
+          <li className="home-kpi">
+            <span className="home-kpi__label">Intensité</span>
+            <span className="home-kpi__value">{fmtKwhPerM2(kpis?.correctedKwhPerM2 ?? null)}</span>
+            <span className="home-kpi__sub">corrigée du climat</span>
+          </li>
+        </ul>
+      )}
+
+      <h2 className="home-h2">Le parcours</h2>
       <ol className="home-steps">
-        {PARCOURS.map((p, i) => (
+        {PARCOURS.map((p) => (
           <li key={p.href}>
             <Link href={p.href} className="card">
-              <span className="home-step-num" aria-hidden="true">{i + 1}</span>
+              <span className="home-step-num" aria-hidden="true"><Icon name={p.icon} size={18} /></span>
               <h3>{p.title}</h3>
-              <p>{p.text}</p>
             </Link>
           </li>
         ))}
       </ol>
 
       <details className="home-team">
-        <summary>Carte du projet (équipe) : modules, phases et pistes</summary>
-        <p>
-          Chaque carte est un module avec sa page, son dossier <code>src/modules/…</code> et sa piste de travail.
-          Voir <code>README.md</code> et <code>docs/REPARTITION.md</code>.
-        </p>
+        <summary>Carte du projet (équipe)</summary>
         <ul className="grid">
           {MODULES.map((m) => (
             <li key={m.slug}>

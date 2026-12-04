@@ -43,19 +43,19 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <main className="page page-wide">
-      <Link href="/" className="back">← Carte du projet</Link>
-      <p className="eyebrow">Tâches 5.1 à 5.3 · Comparateur d&apos;années</p>
+      <p className="eyebrow">Analyse</p>
       <h1>Choisir l&apos;année de référence</h1>
       <EfaSelector back="/comparateur" efaId={efaId} />
       {DEMO_BANNER && <p className={styles.banner} role="note" data-testid="demo-banner">{DEMO_BANNER}</p>}
-      <p>
-        L&apos;année de référence est une année <strong>pleine de 12 mois</strong>, choisie entre {REFERENCE_PERIOD.from} et {REFERENCE_PERIOD.to}.
-        2020 et 2021 se déclarent sur OPERAT mais ne peuvent pas servir de référence ni de suivi des objectifs.
-      </p>
-      <p className={styles.hint} data-testid="raw-notice">{RAW_NOTICE}</p>
+      <p className={styles.lead}>Une année pleine de 12 mois, entre {REFERENCE_PERIOD.from} et {REFERENCE_PERIOD.to}.</p>
+      <details className="note">
+        <summary>Règles</summary>
+        <p>2020 et 2021 se déclarent sur OPERAT mais ne peuvent pas servir de référence ni de suivi des objectifs.</p>
+        <p data-testid="raw-notice">{RAW_NOTICE}</p>
+      </details>
 
       <details className={styles.notice} data-testid="factors">
-        <summary><strong>Comment les énergies sont additionnées</strong> : kWh facturés × coefficient d&apos;énergie finale</summary>
+        <summary><strong>Addition des énergies</strong> : kWh facturés × coefficient d&apos;énergie finale</summary>
         <ul>
           {(Object.keys(FINAL_ENERGY_FACTORS) as EnergyType[]).map((e) => (
             <li key={e}><strong>{energyLabel(e)} × {factorText(FINAL_ENERGY_FACTORS[e].factor)}</strong> ({FINAL_ENERGY_FACTORS[e].unit}) : {FINAL_ENERGY_FACTORS[e].reason}</li>

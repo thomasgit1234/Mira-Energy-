@@ -1,6 +1,7 @@
 import { efaParam } from "@/modules/batiment";
 import { EfaSelector } from "@/modules/batiment/EfaSelector";
 import Link from "next/link";
+import { Icon, type IconName } from "@/components/Icon";
 import { CollecteError, ENERGY_LABELS, SOURCE_LABELS, loadCollecteContext, type CollecteContext } from "@/modules/collecte";
 import styles from "@/modules/collecte/Collecte.module.css";
 
@@ -9,6 +10,15 @@ export const dynamic = "force-dynamic";
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 
 type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const MODES: { href: string; title: string; text: string; icon: IconName }[] = [
+  { href: "/collecte/saisie", title: "Saisie manuelle", text: "Mois par mois", icon: "calendar" },
+  { href: "/collecte/import", title: "Fichier CSV", text: "Plusieurs années d'un coup", icon: "file" },
+  { href: "/collecte/factures", title: "Factures PDF", text: "Gaz naturel, propane", icon: "file" },
+  { href: "/collecte/enedis", title: "Export Enedis", text: "Électricité", icon: "bolt" },
+  { href: "/collecte/historique", title: "Gestionnaire de réseau", text: "Demande d'historique", icon: "upload" },
+  { href: "/collecte/email", title: "Fournisseur", text: "Demande par e-mail", icon: "upload" },
+];
 
 export default async function Page({ searchParams }: PageProps) {
   const efaId = efaParam((await searchParams).efa); // ?efa= explicite, sinon EFA du sélecteur
@@ -23,23 +33,26 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <main className="page">
-      <Link href="/" className="back">← Carte du projet</Link>
-      <p className="eyebrow">Phase 02 · Collecte des données</p>
+      <p className="eyebrow">Données</p>
       <h1>Collecte des consommations</h1>
       <EfaSelector back="/collecte" efaId={efaId} />
-      <p>Toutes les consommations, quel que soit leur mode de collecte, sont enregistrées par la même couche d&apos;écriture : une valeur validée n&apos;est jamais écrasée par une valeur non validée.</p>
+      <ul className={styles.modes} aria-label="Modes de collecte">
+        {MODES.map((m) => (
+          <li key={m.href}>
+            <Link href={m.href} className="card">
+              <span className={styles.modeIcon} aria-hidden="true"><Icon name={m.icon} size={18} /></span>
+              <h3>{m.title}</h3>
+              <p>{m.text}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <p className={styles.rule}>Une valeur validée n&apos;est jamais écrasée par une valeur non validée.</p>
 
-      <div className={styles.actions}>
-        <Link href="/collecte/saisie" className={styles.primary}>Saisie manuelle (2.2)</Link>
-        <Link href="/collecte/import" className={styles.secondary}>Import CSV (2.1)</Link>
-        <Link href="/collecte/factures" className={styles.secondary}>Factures PDF : gaz, propane (2.1)</Link>
-        <Link href="/collecte/enedis" className={styles.secondary}>Électricité : export Enedis (2.1)</Link>
-        <Link href="/collecte/historique" className={styles.secondary}>E-mail au gestionnaire de réseau (2.3)</Link>
-        <Link href="/collecte/email" className={styles.secondary}>E-mail au fournisseur (2.3)</Link>
+      <div className={styles.listHead}>
+        <h2>Données collectées</h2>
+        <p><Link href="/collecte/courbes">Courbes par énergie</Link> · <Link href="/collecte/suppression">Supprimer…</Link></p>
       </div>
-
-      <h2>Données déjà collectées</h2>
-      <p><Link href="/collecte/courbes">Voir les courbes, énergie par énergie →</Link> · <Link href="/collecte/suppression">Supprimer des consommations…</Link></p>
       {problem && <p role="alert" style={{ color: "#b3261e" }}>{problem}</p>}
       {context && context.collected.length === 0 && <p className={styles.empty}>Aucune consommation pour l&apos;instant. Commencez par une saisie manuelle.</p>}
       {context && context.collected.length > 0 && (
@@ -62,9 +75,6 @@ export default async function Page({ searchParams }: PageProps) {
         </table>
       )}
 
-      <p className="hint">
-        Prochainement : guide d&apos;export espace client Enedis/GRDF (2.4) et API ACD simulée (2.5).
-      </p>
     </main>
   );
 }

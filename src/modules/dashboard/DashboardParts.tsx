@@ -78,7 +78,7 @@ function MethodBar({ name, result, consumptionKwh }: { name: string; result: Met
   );
 }
 
-export function VerdictHero({ d, consumptionKwh, year }: { d: VerdictSection; consumptionKwh: number | null; year: number | null }) {
+export function VerdictHero({ d, consumptionKwh }: { d: VerdictSection; consumptionKwh: number | null; year: number | null }) {
   return (
     <>
       <p className={styles.status} data-testid="verdict-status" data-status={d.status}>
@@ -90,8 +90,7 @@ export function VerdictHero({ d, consumptionKwh, year }: { d: VerdictSection; co
         <MethodBar name="Cabs" result={d.methods.cabs} consumptionKwh={consumptionKwh} />
       </div>
       <p className={styles.small}>
-        Conforme si <strong>au moins une</strong> des deux méthodes est respectée{year ? ` (consommation ${year} : ${fmtKwh(consumptionKwh)})` : ""}.
-        Méthode retenue : <strong data-testid="retained">{d.retainedLabel}</strong>. Voie la plus favorable : {d.favorableLabel}.
+        Conforme si <strong>au moins une</strong> méthode est respectée · retenue : <strong data-testid="retained">{d.retainedLabel}</strong>
       </p>
     </>
   );

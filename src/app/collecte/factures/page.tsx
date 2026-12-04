@@ -21,8 +21,8 @@ export default async function Page({ searchParams }: PageProps) {
   }
   return (
     <main className="page page-wide">
-      <Link href="/collecte" className="back">← Collecte des données</Link>
-      <p className="eyebrow">Tâche 2.1 · Collecte, mode 1</p>
+      <Link href="/collecte" className="back">← Consommations</Link>
+      <p className="eyebrow">Consommations</p>
       <h1>Factures de gaz et de propane (PDF)</h1>
       <EfaSelector back="/collecte/factures" efaId={efaId} />
       <p>Déposez les factures : l&apos;application reconnaît le gaz naturel et le propane, lit les consommations, vous relisez et corrigez, puis vous enregistrez la consommation sur l&apos;EFA choisie ci-dessus.</p>

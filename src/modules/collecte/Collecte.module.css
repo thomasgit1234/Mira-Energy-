@@ -1,7 +1,7 @@
 .building { color: var(--muted); margin: 4px 0 16px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin-bottom: 16px; }
 .toolbar label { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-.toolbar select { padding: 8px; border: 1px solid #b9c4bf; border-radius: 6px; font: inherit; background: #fff; min-width: 150px; text-transform: none; }
+.toolbar select { padding: 8px; border: 1px solid #d0dbd7; border-radius: 9px; font: inherit; background: #fff; min-width: 150px; text-transform: none; }
 .summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--rule); background: #fff; margin-bottom: 18px; }
 .summary div { display: flex; flex-direction: column; gap: 2px; }
 .k { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
@@ -9,7 +9,7 @@
 .table th { text-align: left; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
 .table td { padding: 6px 10px; border-bottom: 1px solid #edf1ef; vertical-align: middle; }
 .table tr:last-child td { border-bottom: none; }
-.table input { width: 100%; max-width: 160px; padding: 7px 8px; border: 1px solid #b9c4bf; border-radius: 6px; font: inherit; background: #fff; }
+.table input { width: 100%; max-width: 160px; padding: 7px 8px; border: 1px solid #d0dbd7; border-radius: 9px; font: inherit; background: #fff; }
 .table input.bad { border-color: #b3261e; background: #fbeceb; }
 .table input.changed { border-color: var(--petrol); box-shadow: 0 0 0 1px var(--petrol); }
 .table th.num { text-align: right; }
@@ -37,3 +37,11 @@
 @media (max-width: 720px) { .optional { display: none; } }
 .danger { font: inherit; border-radius: 8px; cursor: pointer; padding: 9px 16px; background: #b3261e; color: #fff; border: 1px solid #b3261e; }
 .danger:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Refonte : modes de collecte en tuiles */
+.modes { list-style: none; padding: 0; margin: 6px 0 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.modeIcon { display: inline-flex; width: 34px; height: 34px; border-radius: 10px; background: var(--petrol-soft); color: var(--petrol); align-items: center; justify-content: center; margin-bottom: 8px; }
+.rule { color: var(--muted); font-size: .82rem; margin: 0 0 24px; }
+.listHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.listHead h2 { margin: 0 0 10px; font-size: 1.1rem; }
+.listHead p { margin: 0; font-size: .88rem; }

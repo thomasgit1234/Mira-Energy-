@@ -33,7 +33,7 @@ export default async function Page({ searchParams }: PageProps) {
     <main className={`page page-wide ${styles.dashboard}`}>
       <header className={styles.pageHead}>
         <div>
-          <p className="eyebrow">Tableau de bord · tâches 7.1 à 7.4</p>
+          <p className="eyebrow">Pilotage</p>
           <h1>Synthèse de l&apos;EFA</h1>
           {site.ok && (
             <p className={styles.subtitle}>
@@ -69,7 +69,7 @@ export default async function Page({ searchParams }: PageProps) {
 
       {/* Parcours de la démonstration */}
       <section aria-labelledby="steps-title" data-testid="steps" className={styles.stepsBlock}>
-        <h2 id="steps-title" className={styles.sectionTitle}>Parcours de la démonstration</h2>
+        <h2 id="steps-title" className={styles.sectionTitle}>Avancement</h2>
         <ol className={styles.steps}>
           {s.steps.map((st) => (
             <li key={st.id} className={`${styles.step} ${STEP_MARK[st.state].cls}`} data-testid={`step-${st.id}`} data-state={st.state}>
@@ -133,8 +133,7 @@ export default async function Page({ searchParams }: PageProps) {
                   Part chauffage inconnue, non corrigée : {d.unknownShares.map((e) => ENERGY_LABELS[e] ?? e).join(", ")}.
                 </p>
               )}
-              <p className={styles.hint}>Dernière année complète hors 2020 et 2021. Correction climatique automatique (station
-                Saint-Quentin). La conformité est calculée sur la consommation brute.</p>
+              <p className={styles.hint}>Dernière année complète hors 2020-2021 · conformité jugée sur la brute.</p>
             </>
           )}
         </Card>
@@ -146,7 +145,7 @@ export default async function Page({ searchParams }: PageProps) {
       </Card>
 
       {/* Origine des données (à dire au jury) */}
-      <details className={styles.originBox} data-testid="data-origin" open>
+      <details className={styles.originBox} data-testid="data-origin">
         <summary>D&apos;où viennent les données ? (réelles et sourcées / fictives)</summary>
         <div className={styles.origin}>
           <section aria-labelledby="real-title">

@@ -21,8 +21,8 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <main className="page">
-      <Link href="/collecte" className="back">← Collecte des données</Link>
-      <p className="eyebrow">Tâche 2.1 · Collecte, mode 1</p>
+      <Link href="/collecte" className="back">← Consommations</Link>
+      <p className="eyebrow">Consommations</p>
       <h1>Import d&apos;un fichier</h1>
       <EfaSelector back="/collecte/import" efaId={efaId} />
       <p>Importez un fichier CSV de consommations mensuelles (exporté depuis Excel), relisez et corrigez les valeurs, puis enregistrez-les.</p>

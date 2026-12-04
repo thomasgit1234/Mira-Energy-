@@ -44,14 +44,16 @@ export default async function Page({ searchParams }: PageProps) {
 
   return (
     <main className="page">
-      <Link href="/" className="back">← Carte du projet</Link>
-      <p className="eyebrow">Tâches 6.1 à 6.3 · Conformité au décret tertiaire</p>
+      <p className="eyebrow">Analyse</p>
       <h1>Conformité de l&apos;EFA</h1>
       <EfaSelector back="/conformite" efaId={efaId} />
       <p className={styles.banner} role="note" data-testid="demo-banner">{DEMO_BANNER}</p>
-      <p>L&apos;EFA est <strong>conforme si au moins une</strong> des deux méthodes est satisfaite : l&apos;objectif relatif (Crelat) ou
-        l&apos;objectif en valeur absolue (Cabs). Le décret permet de retenir la plus favorable.</p>
-      <p className={styles.hint} data-testid="raw-notice">{RAW_NOTICE} Consommations en kWh d&apos;énergie finale (électricité × 1, gaz PCS × 0,90, propane × 1 : arrêté du 10 avril 2020, annexe I).</p>
+      <details className="note">
+        <summary>Règle de conformité</summary>
+        <p>L&apos;EFA est <strong>conforme si au moins une</strong> des deux méthodes est satisfaite : l&apos;objectif relatif (Crelat) ou
+          l&apos;objectif en valeur absolue (Cabs). Le décret permet de retenir la plus favorable.</p>
+        <p data-testid="raw-notice">{RAW_NOTICE} Consommations en kWh d&apos;énergie finale (électricité × 1, gaz PCS × 0,90, propane × 1 : arrêté du 10 avril 2020, annexe I).</p>
+      </details>
 
       {problem && <p role="alert" className={styles.error} data-testid="problem">{problem}</p>}
       {data && <Content data={data} />}

@@ -21,8 +21,8 @@ export default async function Page({ searchParams }: PageProps) {
   }
   return (
     <main className="page page-wide">
-      <Link href="/collecte" className="back">← Collecte des données</Link>
-      <p className="eyebrow">Phase 02 · Données renseignées</p>
+      <Link href="/collecte" className="back">← Consommations</Link>
+      <p className="eyebrow">Consommations</p>
       <h1>Supprimer des consommations</h1>
       <EfaSelector back="/collecte/suppression" efaId={efaId} />
       <p>

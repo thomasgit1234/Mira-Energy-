@@ -16,8 +16,8 @@ export default async function Page() {
 
   return (
     <main className="page">
-      <Link href="/collecte" className="back">← Collecte des données</Link>
-      <p className="eyebrow">Tâche 2.3 · Collecte, mode 3</p>
+      <Link href="/collecte" className="back">← Consommations</Link>
+      <p className="eyebrow">Consommations</p>
       <h1>Demander son historique au gestionnaire de réseau</h1>
       <p>
         Pour reconstituer les années 2010 à 2019, demandez l&apos;historique de consommations à Enedis (électricité) ou GRDF (gaz).

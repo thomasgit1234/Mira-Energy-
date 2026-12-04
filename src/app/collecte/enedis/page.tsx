@@ -21,8 +21,8 @@ export default async function Page({ searchParams }: PageProps) {
   }
   return (
     <main className="page page-wide">
-      <Link href="/collecte" className="back">← Collecte des données</Link>
-      <p className="eyebrow">Tâche 2.1 · Collecte, mode 1</p>
+      <Link href="/collecte" className="back">← Consommations</Link>
+      <p className="eyebrow">Consommations</p>
       <h1>Électricité : export Enedis (Excel)</h1>
       <EfaSelector back="/collecte/enedis" efaId={efaId} />
       <p>Déposez le fichier reçu d&apos;Enedis : vous choisissez les compteurs, relisez les années, puis enregistrez sur l&apos;EFA choisie ci-dessus.</p>
