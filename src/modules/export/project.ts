@@ -102,6 +102,8 @@ export type ContextEfa = {
   referenceYear: number | null;
   activities: ContextActivity[];
   consumptions: ContextConsumption[];
+  /** Parts chauffage / refroidissement (fractions de 1) de la répartition par usage saisie (D29), par énergie de Mira. */
+  usageShares: Partial<Record<string, { heating: number; cooling: number; label: string }>>;
 };
 export type ExportContext = {
   buildingId: string;

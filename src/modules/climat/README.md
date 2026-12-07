@@ -25,6 +25,9 @@ Aucun DJU ni kWh/DJU n'est affiché.
 | `coefficients-source.ts` | `parseClimateCsv` / `readClimateFile` : **le seul code qui connaît le format du fichier climatique** (D9). |
 | `correction.ts` | **Pur.** `referenceDegreeDays`, `boundedCoefficient`, `yearCoefficients`, `validateShares`, `correctKwh`, `correctYear`, `kwhPerM2`. |
 | `usage-shares.ts` | **Hypothèses Mira Énergie, à confirmer** (D21) : `USAGE_SHARES` (parts chauffage / clim par activité et énergie), `sharesFor`, `efaCategory`. |
+| `usage-breakdown.ts` | **Pur** (D29). Répartition par usage saisie (audit) : `checkBreakdown` (total 100 %), `breakdownShares` (parts chauffage / refroidissement), `resolveShares` (saisie > hypothèse D21 > aucune), `groupBreakdowns`. |
+| `usage-repository.ts` | `loadUsageContext`, `saveUsageBreakdown`, `deleteUsageBreakdown` (table `UsageShare`, cloisonnement 9.3). Serveur uniquement. |
+| `UsageForm.tsx` | Formulaire client de la page `/usages` (même contrôle que le serveur). |
 | `indicators.ts` | **Pur.** `buildYearIndicators` : par année, brute, corrigée, corrigée/m², détail mensuel, statuts. |
 | `repository.ts` | `loadClimatIndicators()` (utilisateur → première EFA → consommations, 401 / 404 comme les surfaces), `loadClimateRows()`. Serveur uniquement. |
 | `*.test.ts` | Tests, dont le **test de référence** de la gérante (`correction.test.ts`). |
@@ -37,6 +40,8 @@ Aucun DJU ni kWh/DJU n'est affiché.
 - `unknownShares` : énergies sans part connue, comptées sans correction (« part chauffage inconnue, non corrigée »).
 
 ## Parts retenues (D21, hypothèses à confirmer)
+
+Ces hypothèses ne s'appliquent qu'**à défaut** d'une répartition saisie sur `/usages` pour l'énergie (D29).
 | Activité (catégorie OPERAT) | Énergie | Chauffage | Climatisation |
 |---|---|---|---|
 | Restauration (CAP18) | gaz naturel (`GAS`) | 0 % | 0 % |

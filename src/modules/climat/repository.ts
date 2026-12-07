@@ -7,6 +7,7 @@ import { resolveUserEfaId } from "@/modules/batiment";
 import { CLIMATE_FILE, CLIMATE_STATION, readClimateFile, type ClimateYear } from "./coefficients-source";
 import { buildYearIndicators, type YearIndicator } from "./indicators";
 import { ACTIVITY_LABELS, efaCategory } from "./usage-shares";
+import { groupBreakdowns, sharesByEnergy, type Breakdown } from "./usage-breakdown";
 
 export class ClimatError extends Error {
   constructor(
@@ -32,6 +33,8 @@ export type ClimatIndicators = {
   correctionAvailable: boolean;
   problem: string | null;
   rows: YearIndicator[];
+  /** Répartitions par usage saisies pour l'EFA (D29). */
+  breakdowns: Breakdown[];
 };
 
 /** Fichier climatique de la station : lignes, ou raison de l'indisponibilité. */
@@ -60,6 +63,7 @@ export async function loadClimatIndicators(efaId?: string): Promise<ClimatIndica
       building: true,
       surfaces: { select: { categoryCode: true } },
       consumptions: { include: { months: { select: { month: true, kwh: true } } } },
+      usageShares: { select: { energyType: true, usage: true, percent: true, auditYear: true, source: true } },
     },
   });
   if (!efa) throw new ClimatError(404, "Aucun bâtiment rattaché à cet utilisateur (lancez `npm run db:seed`).");
@@ -73,12 +77,14 @@ export async function loadClimatIndicators(efaId?: string): Promise<ClimatIndica
   }
   const category = efaCategory(efa.surfaces);
   const surfaceM2 = efa.surfaceTotal ?? efa.building.surfaceTotal ?? null;
+  const breakdowns = groupBreakdowns(efa.usageShares);
   const rows = buildYearIndicators({
     climateRows: "rows" in file ? file.rows : null,
     unavailableReason: problem ?? undefined,
     consumptions: efa.consumptions.map((c) => ({ year: c.year, energyType: c.energyType, months: c.months })),
     category,
     surfaceM2,
+    enteredShares: sharesByEnergy(breakdowns),
   });
   return {
     zone,
@@ -89,5 +95,6 @@ export async function loadClimatIndicators(efaId?: string): Promise<ClimatIndica
     correctionAvailable: problem === null,
     problem,
     rows,
+    breakdowns,
   };
 }

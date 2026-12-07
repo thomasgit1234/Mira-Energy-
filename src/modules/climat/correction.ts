@@ -6,7 +6,7 @@
 // - Application MENSUELLE : chaque mois est corrigé avec le coefficient de son année (le fichier est annuel).
 // - Une année absente du fichier est « non corrigeable » : jamais de coefficient 0 ou 1 par défaut.
 import type { ClimateYear } from "./coefficients-source";
-import { sharesFor } from "./usage-shares";
+import { resolveShares, type SharesOrigin } from "./usage-breakdown";
 
 export const CLIMATE_REFERENCE_PERIOD = { from: 2001, to: 2020 } as const;
 export const COEFFICIENT_BOUNDS = { min: 0.5, max: 2 } as const;
@@ -87,7 +87,8 @@ const NO_CORRECTION: UsageShares = { heating: 0, cooling: 0, other: 1 };
 export type CorrectionStatus = "CORRIGEE" | "NON_CORRIGEABLE";
 export type EnergyMonths = { energyType: string; months: { month: number; kwh: number }[] };
 export type CorrectedMonth = { month: number; rawKwh: number; correctedKwh: number | null };
-export type CorrectedEnergy = { energyType: string; rawKwh: number; correctedKwh: number | null; sharesKnown: boolean };
+/** sharesOrigin : SAISIE (répartition par usage saisie, D29), HYPOTHESE (D21) ou null (part inconnue, non corrigée). */
+export type CorrectedEnergy = { energyType: string; rawKwh: number; correctedKwh: number | null; sharesKnown: boolean; sharesOrigin: SharesOrigin | null };
 
 export type YearCorrection = {
   year: number;
@@ -113,19 +114,21 @@ export type CorrectYearInput = {
   coefficients: YearCoefficients | null;
   /** Raison à afficher si coefficients est null (fichier absent, station différente…). */
   unavailableReason?: string;
+  /** Parts issues de la répartition par usage saisie pour l'EFA (D29), par énergie : prioritaires sur les hypothèses D21. */
+  enteredShares?: Partial<Record<string, UsageShares>>;
 };
 
 /** Corrige chaque mois de chaque énergie avec le coefficient de l'année, puis additionne. */
-export function correctYear({ year, energies, category, coefficients, unavailableReason }: CorrectYearInput): YearCorrection {
+export function correctYear({ year, energies, category, coefficients, unavailableReason, enteredShares }: CorrectYearInput): YearCorrection {
   const unknownShares: string[] = [];
   let problem: string | null = coefficients
     ? null
     : unavailableReason ?? `${year} est absente du fichier climatique de la station : année non corrigeable.`;
   const monthly = new Map<number, { raw: number; corrected: number }>();
   const corrected: CorrectedEnergy[] = energies.map((e) => {
-    const known = sharesFor(category, e.energyType);
+    const known = resolveShares(category, e.energyType, enteredShares);
     if (!known) unknownShares.push(e.energyType);
-    const shares = known ?? NO_CORRECTION;
+    const shares = known?.shares ?? NO_CORRECTION;
     const valid = validateShares(shares);
     if (coefficients && !valid.ok && problem === null) problem = `${e.energyType} : parts d'usage invalides (${valid.message}).`;
     let raw = 0;
@@ -140,7 +143,7 @@ export function correctYear({ year, energies, category, coefficients, unavailabl
       slot.corrected = c === null ? Number.NaN : slot.corrected + c;
       monthly.set(m.month, slot);
     }
-    return { energyType: e.energyType, rawKwh: round2(raw), correctedKwh: fixed === null ? null : round2(fixed), sharesKnown: known !== null };
+    return { energyType: e.energyType, rawKwh: round2(raw), correctedKwh: fixed === null ? null : round2(fixed), sharesKnown: known !== null, sharesOrigin: known?.origin ?? null };
   });
 
   const ok = problem === null;

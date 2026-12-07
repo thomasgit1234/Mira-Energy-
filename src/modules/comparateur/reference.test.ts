@@ -11,7 +11,7 @@ const NBSP = " "; // séparateur de milliers français (espace fine insécable
 /** correctedKwh absent = année non corrigeable (statut de correction NON_CORRIGEABLE). */
 const ind = (year: number, status: YearStatus, consumptionKwh: number | null = null, correctedKwh: number | null = null): YearIndicator => ({
   year, energies: [], status, consumptionKwh, correctedKwh, correctedKwhPerM2: null, monthCount: status === "PAS_DE_CONSOMMATION" ? 0 : 12,
-  correction: correctedKwh === null ? "NON_CORRIGEABLE" : "CORRIGEE", correctionProblem: null, unknownShares: [], months: [],
+  correction: correctedKwh === null ? "NON_CORRIGEABLE" : "CORRIGEE", correctionProblem: null, unknownShares: [], sharesOrigins: {}, months: [],
 });
 
 describe("5.1 — éligibilité d'une année de référence", () => {

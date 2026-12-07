@@ -9,7 +9,8 @@
 // - la correction est séparée de la complétude : une année non corrigeable garde sa consommation brute et son statut.
 import { finalEnergyFactor } from "@/lib/final-energy";
 import type { ClimateYear } from "./coefficients-source";
-import { correctYear, kwhPerM2, referenceDegreeDays, yearCoefficients, type CorrectedMonth, type CorrectionStatus } from "./correction";
+import { correctYear, kwhPerM2, referenceDegreeDays, yearCoefficients, type CorrectedMonth, type CorrectionStatus, type UsageShares } from "./correction";
+import type { SharesOrigin } from "./usage-breakdown";
 
 /** Complétude de l'année (sur la consommation BRUTE). « OK » = année complète, utilisable par le comparateur et la conformité. */
 export const YEAR_STATUSES = ["OK", "ANNEE_INCOMPLETE", "PAS_DE_CONSOMMATION"] as const;
@@ -49,6 +50,8 @@ export type YearIndicator = {
   correctionProblem: string | null;
   /** Énergies sans part chauffage connue : comptées sans correction (corrigée = brute). */
   unknownShares: string[];
+  /** Origine des parts chauffage / refroidissement de chaque énergie corrigée : répartition saisie (D29) ou hypothèse (D21). */
+  sharesOrigins: Record<string, SharesOrigin>;
   /** Détail mensuel : brut et corrigé. */
   months: CorrectedMonth[];
 };
@@ -63,12 +66,14 @@ export type BuildInput = {
   category: string | null;
   /** Surface de l'EFA (m²), ou null. */
   surfaceM2: number | null;
+  /** Parts de la répartition par usage saisie (D29), par énergie ; absentes → hypothèses D21. */
+  enteredShares?: Partial<Record<string, UsageShares>>;
 };
 
 const round2 = (v: number) => Math.round(v * 100) / 100;
 
 /** Indicateurs par année avec consommation, triés. */
-export function buildYearIndicators({ climateRows, unavailableReason, consumptions, category, surfaceM2 }: BuildInput): YearIndicator[] {
+export function buildYearIndicators({ climateRows, unavailableReason, consumptions, category, surfaceM2, enteredShares }: BuildInput): YearIndicator[] {
   const reference = climateRows ? referenceDegreeDays(climateRows) : null;
   const reason = climateRows === null
     ? unavailableReason ?? "Fichier climatique indisponible : correction impossible."
@@ -102,6 +107,7 @@ export function buildYearIndicators({ climateRows, unavailableReason, consumptio
       category,
       coefficients,
       unavailableReason: usable ? undefined : reason,
+      enteredShares,
     });
     const complete = converted.length === entries.length && entries.every((c) => new Set(c.months.map((m) => m.month)).size === 12);
     return {
@@ -115,6 +121,7 @@ export function buildYearIndicators({ climateRows, unavailableReason, consumptio
       correction: result.status,
       correctionProblem: result.problem,
       unknownShares: result.unknownShares,
+      sharesOrigins: Object.fromEntries(result.energies.flatMap((e) => (e.sharesOrigin ? [[e.energyType, e.sharesOrigin]] : []))),
       months: result.months,
     };
   });

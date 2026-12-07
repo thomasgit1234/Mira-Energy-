@@ -207,6 +207,7 @@ function Declaration({ efa, form, year, onChange }: { efa: ContextEfa; form: Efa
                 <td>
                   <strong>{e.label}</strong><br />{e.unit}
                   {e.computed && <span className={styles.computed}>calcul Mira : {e.computed.value}{e.key === "gaz_propane_kg" ? " (kWh ÷ 12,66)" : ""}</span>}
+                  {e.usageFrom && <span className={styles.computed}>chauffage / refroidissement : répartition par usage ({e.usageFrom})</span>}
                   {saved.energies[e.key] && <button type="button" className={styles.link} onClick={() => setEnergy(e.key, null)}>{e.computed ? "revenir au calcul" : "retirer"}</button>}
                 </td>
                 {ENERGY_PARTS.map((p) => (

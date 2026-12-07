@@ -1,5 +1,5 @@
 // Données FICTIVES des tests de l'export (aucun identifiant réel ; clés de contrôle valides).
-import { initialProject, type ContextActivity, type ContextConsumption, type ExportContext, type ExportProject } from "./project";
+import { initialProject, type ContextActivity, type ContextConsumption, type ContextEfa, type ExportContext, type ExportProject } from "./project";
 
 export const SIREN = "123456782";
 export const SIRET = "12345678200010";
@@ -13,13 +13,14 @@ export const consumption = (year: number, energyType: string, kwh: number, o: Pa
   year, energyType, annualSpread: false, months: months(kwh), ...o,
 });
 
-export function context(o: { activities?: ContextActivity[]; consumptions?: ContextConsumption[]; referenceYear?: number | null } = {}): ExportContext {
+export function context(o: { activities?: ContextActivity[]; consumptions?: ContextConsumption[]; referenceYear?: number | null; usageShares?: ContextEfa["usageShares"] } = {}): ExportContext {
   return {
     buildingId: "b1", address: "1 rue de l'Exemple", postcode: "02000", city: "Laon", selectedEfaId: "e1", buildingStation: "02320001", referentialVersion: "9.0",
     stations: [{ code: "02320001", department: "02", name: "Saint Quentin", altitudeM: 98, zone: "H1a" }],
     efas: [{
       id: "e1", label: "Restaurant", role: "OWNER_OCCUPIER", siret: SIRET, referenceYear: o.referenceYear === undefined ? 2015 : o.referenceYear,
       activities: o.activities ?? [activity()], consumptions: o.consumptions ?? [consumption(2023, "ELECTRICITY", 100), consumption(2015, "ELECTRICITY", 200)],
+      usageShares: o.usageShares ?? {},
     }],
   };
 }

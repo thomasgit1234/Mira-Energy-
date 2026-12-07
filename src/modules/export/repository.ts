@@ -1,6 +1,7 @@
 // Phase 08 — ce que Mira sait déjà pour l'export OPERAT (EFA visibles par l'utilisateur seulement). LECTURE SEULE. Serveur uniquement.
 import { db } from "@/lib/db";
 import { BatimentError, OPERAT_DIR, loadUserSite, readOperatActivities, readStations } from "@/modules/batiment";
+import { breakdownShares, groupBreakdowns, SOURCE_LABELS } from "@/modules/climat";
 import type { ContextActivity, ExportContext } from "./project";
 
 export class ExportError extends Error {
@@ -24,6 +25,7 @@ export async function loadExportContext(efaId?: string): Promise<ExportContext> 
       select: {
         id: true, siret: true, referenceYear: true,
         consumptions: { select: { year: true, energyType: true, data: true, months: { select: { month: true, kwh: true, validated: true } } } },
+        usageShares: { select: { energyType: true, usage: true, percent: true, auditYear: true, source: true } },
       },
     }),
   ]);
@@ -64,6 +66,10 @@ export async function loadExportContext(efaId?: string): Promise<ExportContext> 
         consumptions: (r?.consumptions ?? []).map((c) => ({
           year: c.year, energyType: c.energyType, months: c.months,
           annualSpread: typeof c.data === "object" && c.data !== null && !Array.isArray(c.data) && c.data.spread === "ANNUAL",
+        })),
+        usageShares: Object.fromEntries(groupBreakdowns(r?.usageShares ?? []).map((b) => {
+          const s = breakdownShares(b.percents);
+          return [b.energyType, { heating: s.heating, cooling: s.cooling, label: `${SOURCE_LABELS[b.source].toLowerCase()}${b.auditYear ? ` ${b.auditYear}` : ""}` }];
         })),
       };
     }),

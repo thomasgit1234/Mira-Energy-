@@ -65,6 +65,23 @@ describe("déclaration annuelle", () => {
     const [row] = check(context(), { energies: { elec: { com: "1200" } } }).rows;
     expect([row.Conso_indi_hors_IRVE_kWh, row.Conso_com_hors_IRVE_kWh]).toEqual(["", "1200"]);
   });
+  it("répartition par usage (D29) : chauffage et refroidissement préremplis = quantité × part, en unité OPERAT", () => {
+    const usageShares = { ELECTRICITY: { heating: 0.3, cooling: 0.1, label: "audit énergétique 2024" } };
+    const r = check(context({ usageShares }));
+    expect(r.errors).toEqual([]);
+    expect([r.rows[0].Chauffage_conso_elec_kWh, r.rows[0].Refroidissement_conso_elec_kWh]).toEqual(["360", "120"]);
+    // Propane : stocké en kWh PCI, déclaré en kg (÷ 12,66) ; une part nulle reste vide.
+    const propane = check(context({
+      consumptions: [consumption(2023, "PROPANE", 1266)], usageShares: { PROPANE: { heating: 1, cooling: 0, label: "estimation" } },
+    }));
+    expect([propane.rows[0].Chauffage_conso_gaz_propane_kg, propane.rows[0].Refroidissement_conso_gaz_propane_kg]).toEqual(["1200", ""]);
+  });
+  it("répartition par usage : une saisie à la main l'emporte ; sans répartition, rien n'est prérempli", () => {
+    const usageShares = { ELECTRICITY: { heating: 0.3, cooling: 0.1, label: "audit" } };
+    expect(check(context({ usageShares }), { energies: { elec: { ch: "500" } } }).rows[0].Chauffage_conso_elec_kWh).toBe("500");
+    expect(check(context({ usageShares }), { energies: { elec: { indi: "1000" } } }).rows[0].Chauffage_conso_elec_kWh).toBe("");
+    expect(check(context()).rows[0].Chauffage_conso_elec_kWh).toBe("");
+  });
   it("parts chauffage : jamais au-delà de la consommation, jamais sans consommation", () => {
     expect(check(context(), { energies: { elec: { ch: "800", rf: "400" } } }).errors).toEqual([]);
     expect(check(context(), { energies: { elec: { ch: "800", rf: "401" } } }).errors).toEqual(["energies.elec.ch"]);

@@ -9,7 +9,8 @@ import {
   FIRST_ANNUAL_YEAR, REFERENCE, emptyActivity, emptyDeclaration, type ContextActivity, type ContextEfa, type DeclaredYear, type EfaForm, type Issue,
   type Station, type YesNo,
 } from "./project";
-import { annualPeriod, quantitiesFor, yearFrom, type Period, type Quantity } from "./quantities";
+import { TO_OPERAT, annualPeriod, quantitiesFor, yearFrom, type Period, type Quantity } from "./quantities";
+import type { EnergyType } from "@/lib/domain";
 
 /** RG 3.1 : début de l'année de référence. */
 export const REFERENCE_START = { min: "2010-01-01", max: "2019-01-01" } as const;
@@ -26,6 +27,8 @@ export type ResolvedEnergy = {
   computed: Quantity | null;
   /** L'utilisateur a saisi au moins une quantité : le calcul de Mira n'est plus utilisé. */
   overridden: boolean;
+  /** Chauffage / refroidissement préremplis depuis la répartition par usage (D29) : origine affichée, sinon null. */
+  usageFrom: string | null;
 };
 export type ResolvedDeclaration = {
   referenceStart: string;
@@ -57,8 +60,12 @@ export function resolveDeclaration(efa: ContextEfa, f: EfaForm, year: DeclaredYe
       const computed = result.quantities.find((q) => q.key === e.key) ?? null;
       const typed = form.energies[e.key] ?? {};
       const overridden = SUPPLIES.some((p) => typed[p] !== undefined);
-      const parts = Object.fromEntries(ENERGY_PARTS.map((p) => [p, typed[p] ?? (p === "indi" && !overridden ? computed?.value ?? "" : "")])) as Record<EnergyPart, string>;
-      return { key: e.key, label: e.label, unit: e.unit, parts, computed, overridden };
+      const usage = computed && !overridden ? usagePrefill(computed, efa.usageShares[computed.energyType]) : null;
+      const parts = Object.fromEntries(ENERGY_PARTS.map((p) => [
+        p, typed[p] ?? (p === "indi" && !overridden ? computed?.value ?? "" : (usage?.[p as "ch" | "rf"] ?? "")),
+      ])) as Record<EnergyPart, string>;
+      const usageFrom = usage && ((typed.ch === undefined && usage.ch !== "") || (typed.rf === undefined && usage.rf !== "")) ? usage.label : null;
+      return { key: e.key, label: e.label, unit: e.unit, parts, computed, overridden, usageFrom };
     }),
     activities: efa.activities.map((a) => {
       const t = form.activities[a.subCode] ?? emptyActivity();
@@ -69,6 +76,17 @@ export function resolveDeclaration(efa: ContextEfa, f: EfaForm, year: DeclaredYe
       };
     }),
   };
+}
+
+/**
+ * Chauffage et refroidissement d'une énergie = quantité calculée par Mira × part de la répartition par usage (D29),
+ * dans l'unité OPERAT. Une part nulle reste vide (champ facultatif). null sans répartition saisie : rien n'est deviné.
+ */
+export function usagePrefill(q: Quantity, shares: ContextEfa["usageShares"][string]): { ch: string; rf: string; label: string } | null {
+  if (!shares || !Object.hasOwn(TO_OPERAT, q.energyType)) return null;
+  const amount = q.kwh / TO_OPERAT[q.energyType as EnergyType].divideBy;
+  const part = (share: number) => (share > 0 ? formatOperatNumber((amount * share).toFixed(6)) : "");
+  return { ch: part(shares.heating), rf: part(shares.cooling), label: shares.label };
 }
 
 /** Catégorie principale : celle de l'activité la plus grande. */

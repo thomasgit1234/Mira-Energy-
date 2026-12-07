@@ -17,6 +17,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
   ] },
   { title: "Données", items: [
     { href: "/collecte", label: "Consommations", icon: "bolt" },
+    { href: "/usages", label: "Usages", icon: "chart" },
     { href: "/climat", label: "Climat", icon: "thermo" },
   ] },
   { title: "Analyse", items: [

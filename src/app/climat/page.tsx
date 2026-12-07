@@ -36,6 +36,9 @@ export default async function Page({ searchParams }: PageProps) {
   const rows = data?.rows ?? [];
   const notCorrectable = data?.correctionAvailable ? rows.filter((r) => r.correction === "NON_CORRIGEABLE") : [];
   const unknown = [...new Set(rows.flatMap((r) => r.unknownShares))];
+  const origins = new Map(rows.flatMap((r) => Object.entries(r.sharesOrigins)));
+  const audited = (data?.breakdowns ?? []).filter((b) => origins.get(b.energyType) === "SAISIE");
+  const assumed = [...origins].filter(([, o]) => o === "HYPOTHESE").map(([e]) => e);
 
   return (
     <main className="page">
@@ -68,6 +71,15 @@ export default async function Page({ searchParams }: PageProps) {
             <p className={styles.notice} role="status" data-testid="unknown-shares">
               Part chauffage inconnue, non corrigée : {unknown.map((e) => ENERGY_LABELS[e] ?? e).join(", ")}{data.activityLabel ? "" : " (activité de l'EFA inconnue)"}.
               La consommation corrigée de cette énergie est égale à la brute.
+            </p>
+          )}
+          {rows.length > 0 && (audited.length > 0 || assumed.length > 0) && (
+            <p className={styles.notice} role="status" data-testid="shares-origin">
+              Parts chauffage / refroidissement :{" "}
+              {audited.map((b) => `${ENERGY_LABELS[b.energyType] ?? b.energyType} d'après ${b.source === "AUDIT" ? `l'audit${b.auditYear ? ` ${b.auditYear}` : ""}` : "votre estimation"}`).join(", ")}
+              {audited.length > 0 && assumed.length > 0 ? " ; " : ""}
+              {assumed.length > 0 && `${assumed.map((e) => ENERGY_LABELS[e] ?? e).join(", ")} d'après les hypothèses Mira (à confirmer)`}.{" "}
+              <Link href="/usages">Saisir la répartition de l&apos;audit</Link>
             </p>
           )}
           {rows.length === 0 && (
@@ -123,8 +135,8 @@ export default async function Page({ searchParams }: PageProps) {
           ))}
 
           <p className={styles.hint}>
-            Seules les parts chauffage et climatisation de chaque énergie sont corrigées (hypothèses Mira Énergie, à confirmer) ; les autres
-            usages restent inchangés. La conformité au décret tertiaire reste calculée sur la consommation brute.
+            Seules les parts chauffage et refroidissement de chaque énergie sont corrigées (répartition par usage saisie, sinon hypothèses
+            Mira Énergie à confirmer) ; les autres usages restent inchangés. La conformité au décret tertiaire reste calculée sur la consommation brute.
           </p>
         </>
       )}
