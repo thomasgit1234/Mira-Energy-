@@ -1,17 +1,21 @@
-# Module `export` — Export & attestation (Phase 08)
+# Module `export` — Export OPERAT & attestation (Phase 08)
 
-Fichiers CSV OPERAT (EFA, consommations) et attestation numérique.
+Fin du parcours : les deux fichiers CSV à importer sur OPERAT (décision D26, recette `docs/RECETTE-EXPORT.md`).
 
-- **Piste conseillée** : T6 (+T5) (voir docs/REPARTITION.md)
-- **Page** : `src/app/export/page.tsx` (placeholder à remplacer)
-- **Contrat de données** : Utilise src/lib/csv.ts
+- **Page** : `src/app/export/page.tsx` (lecture seule ; les fichiers sont construits dans le navigateur)
+- **Format** : `operat-format.ts` est le SEUL fichier qui connaît colonnes, ordre, encodage et noms de fichiers.
 
-## À faire dans ce module
-- [ ] CSV EFA
-- [ ] CSV consommations
-- [ ] Attestation
+| Fichier | Rôle |
+|---|---|
+| `operat-format.ts` | **Pur.** 44 + 173 colonnes, 17 énergies, écriture CSV (`;`, CRLF, sans BOM, majuscules sans accent), nombres, dates, noms. |
+| `project.ts` | **Pur.** Types de la saisie, valeurs de départ, relecture de la saisie gardée. |
+| `identifiers.ts` | **Pur.** SIREN, SIRET, RNA, REF_ETAT, AUTRE. |
+| `efa-file.ts` / `conso-file.ts` | **Pur.** Règles de gestion ADEME puis lignes de chaque fichier. |
+| `quantities.ts` | **Pur.** kWh mensuels de Mira → quantités de la période, dans l'unité d'achat (propane : kWh ÷ 12,66 = kg). |
+| `files.ts` | **Pur.** Les deux fichiers, leurs erreurs et alertes. |
+| `repository.ts` | Serveur : données de Mira (EFA visibles par l'utilisateur seulement) ; stations ADEME lues par le module bâtiment. |
+| `ExportForm.tsx`, `EfaIdentity.tsx`, `fields.tsx` | Écran. |
 
-## Règles
-- Le code métier vit dans `src/modules/export/` ; ne modifiez pas les autres modules sans PR dédiée.
-- Pour changer le schéma de base : PR séparée, label `schema` (voir docs/CONVENTIONS.md).
-- Fonctions de calcul = fonctions pures + tests `*.test.ts` à côté.
+## Reste à faire
+- [ ] Essai d'import réel sur OPERAT (confirme les trois intitulés de `HEADER_DIFFERENCES`)
+- [ ] Attestation numérique
