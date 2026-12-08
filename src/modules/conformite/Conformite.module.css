@@ -1,9 +1,10 @@
-.banner { margin: 8px 0 16px; padding: 8px 14px; border-radius: 8px; border: 1px dashed #b7791f; background: #fdf6e8; color: #8a5a12; font-weight: 600; }
+.banner { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 16px; padding: 4px 12px; border-radius: 999px; border: 1px solid #ecd9b4; background: #fcf6ea; color: #7a5212; font-size: .78rem; font-weight: 600; }
+.banner::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d9a441; flex: none; }
 .meta { color: var(--muted); margin: 2px 0; }
 .hint { color: var(--muted); font-size: .85rem; }
 .error { color: #b3261e; }
 .notice { margin: 12px 0; padding: 10px 14px; border-radius: 10px; border: 1px solid #b7791f; background: #fdf6e8; }
-.verdict { margin: 18px 0; padding: 18px 20px; border-radius: 12px; border: 3px solid; display: grid; gap: 4px; }
+.verdict { margin: 18px 0; padding: 20px 22px; border-radius: var(--radius); border: 1px solid; border-left-width: 6px; display: grid; gap: 4px; box-shadow: var(--shadow); }
 .verdict .label { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
 .verdict .status { font-size: 2.1rem; font-weight: 800; letter-spacing: .02em; display: flex; align-items: center; gap: 12px; }
 .verdict .icon { font-size: 2rem; width: 46px; height: 46px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
@@ -17,8 +18,8 @@
 .favorable { font-weight: 600; }
 .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
 @media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
-.card { background: #fff; border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px; }
-.cardBest { border: 2px solid #0e5c54; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); }
+.cardBest { border-color: var(--petrol); box-shadow: 0 0 0 1px var(--petrol), var(--shadow); }
 .card h2 { font-size: 1.05rem; margin: 0 0 8px; color: var(--petrol); }
 .card dl { display: grid; grid-template-columns: auto auto; gap: 4px 12px; margin: 0; }
 .card dt { color: var(--muted); }
@@ -28,7 +29,7 @@
 .pillOk { color: #1f7a5a; border-color: #1f7a5a; background: #eaf5f0; }
 .pillKo { color: #b3261e; border-color: #b3261e; background: #fbeceb; }
 .pillNa { color: #8a5a12; border-color: #e3c58f; background: #fdf6e8; }
-.table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+.table { width: 100%; border-collapse: collapse; background: #fff; box-shadow: var(--shadow); border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; margin-top: 8px; }
 .table caption { text-align: left; font-weight: 600; padding: 0 0 8px; }
 .table th { text-align: left; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
 .table td, .table tbody th { padding: 7px 10px; border-bottom: 1px solid #edf1ef; vertical-align: middle; }

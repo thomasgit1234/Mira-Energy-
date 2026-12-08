@@ -1,0 +1,57 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Length 1336 >>
+stream
+0.85 0.1 0.1 rg 40 770 515 40 re f
+1 1 1 rg
+BT /F2 15 Tf 52 785 Td (FACTURE FICTIVE - DÉMONSTRATION) Tj ET
+0 0 0 rg
+BT /F1 10 Tf 52 740 Td (Document fictif généré pour la démonstration du projet Mira Énergie \(PFE ECE\). Aucune valeur commerciale.) Tj ET
+BT /F2 12 Tf 52 715 Td (Fournisseur fictif : Énergie Démo) Tj ET
+BT /F1 11 Tf 52 690 Td (Facture fictive n° DEMO-GN-2026-04 du 05/05/2026) Tj ET
+BT /F1 11 Tf 52 672 Td (Client fictif : Restaurant de démonstration, Laon \(02000\)) Tj ET
+BT /F1 11 Tf 52 654 Td (Énergie : gaz naturel) Tj ET
+BT /F1 11 Tf 52 636 Td (Point de comptage fictif : DEMO-GAZ-001) Tj ET
+0.6 0.6 0.6 RG 40 615 m 555 615 l S
+BT /F2 11 Tf 52 595 Td (Relevé du 01/04/2026 au 30/04/2026) Tj ET
+BT /F1 11 Tf 52 575 Td (Index début : 50896 m3) Tj ET
+BT /F1 11 Tf 52 557 Td (Index fin : 51810 m3) Tj ET
+BT /F1 11 Tf 52 539 Td (Volume : 914 m3) Tj ET
+BT /F1 11 Tf 52 521 Td (Coefficient de conversion : 11,20 kWh/m3) Tj ET
+BT /F2 11 Tf 52 503 Td (Consommation : 10237 kWh PCS) Tj ET
+0.6 0.6 0.6 RG 40 485 m 555 485 l S
+BT /F1 11 Tf 52 465 Td (Montant HT : 972,52 EUR) Tj ET
+BT /F1 11 Tf 52 447 Td (TVA 20 % : 194,50 EUR) Tj ET
+BT /F2 11 Tf 52 429 Td (Montant TTC : 1 167,02 EUR) Tj ET
+BT /F1 9 Tf 52 80 Td (FICTIF - prix, index et coefficient inventés pour la démonstration. Ne pas utiliser comme justificatif.) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 5 0 R /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000212 00000 n 
+0000000314 00000 n 
+0000001702 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1838
+%%EOF

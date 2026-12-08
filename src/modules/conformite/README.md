@@ -5,7 +5,7 @@ Méthode relative (Crelat), méthode absolue (Cabs) et verdict aux jalons 2030 /
 - **Piste conseillée** : T5 (voir docs/REPARTITION.md)
 - **Page** : `src/app/conformite/page.tsx` — **API** : `GET /api/conformite` (lecture seule, aucune écriture en base)
 - **Données** : comparateur (`loadComparator` : année de référence, consommations annuelles), surfaces (`loadSurfacesContext`),
-  bâtiment (`loadUserSite`, `climateZoneForPostcode`, `SITE_ALTITUDE_BAND`), fichier Cabs `data/referentiels/operat/cabs_CAP18_restauration.json`
+  bâtiment (`loadUserSite`, `climateZoneForPostcode`, `SITE_ALTITUDE_BAND`), fichier Cabs `data/referentiels/operat/cabs_valeurs_absolues_2030.json` (toutes catégories, D30)
 - **Recette** : `docs/RECETTE-6.md`
 
 ## Règles (V7.3 + cadrage Mira du 9 octobre)
@@ -16,6 +16,8 @@ Méthode relative (Crelat), méthode absolue (Cabs) et verdict aux jalons 2030 /
   CVC (zone climatique ET tranche d'altitude) + USE étalon. Source : **arrêté du 1er août 2025 dit « valeurs absolues VI »**
   (constantes `CABS_DECREE` / `CABS_SOURCE`). Contrôles : SCAP1803 H1a < 400 m = 99 + 133 = **232** (× 1 200 m² = **278 400**) ;
   SCAP1801 = 57 + 50 = **107**.
+- **Surfaces cohérentes** : si la somme des lignes ≠ surface de l'EFA (au centième de m²), le Cabs est **non calculable**
+  (`SURFACES_INCOHERENTES`, `surface-check.ts`) avec un lien vers /surfaces : jamais d'objectif calculé sur une surface fausse.
 - **Suivi** : consommation de la dernière année **complète** hors 2020 et 2021. Tout est en consommation **brute**, avant la
   correction climatique que fait OPERAT (écrit sur la page). Vocabulaire : EFA, PRM (électricité), PCE (gaz). Pas d'eau.
 
@@ -26,6 +28,7 @@ Méthode relative (Crelat), méthode absolue (Cabs) et verdict aux jalons 2030 /
 | `cabs-source.ts` | 6.2 — `parseCabsJson` / `readCabsFile` : **seul code qui connaît le format du fichier Cabs**. |
 | `cabs.ts` | 6.2 — `cabsThreshold`, `computeCabs` (purs ; erreurs `SOUS_CATEGORIE_INCONNUE`, `VALEUR_ABSENTE`, `SURFACE_MANQUANTE`, `FICHIER_INDISPONIBLE`). |
 | `verdict.ts` | 6.3 — `pickCurrentYear`, `evaluateVerdict` (purs). |
+| `surface-check.ts` | `checkCabsSurface` (pur) : Cabs non calculable si somme des lignes ≠ surface de l'EFA. |
 | `site-efas.ts` | `cabsForEfas` (pur) : Cabs des autres EFA du site, pour l'encadré « Autres EFA du site ». |
 | `repository.ts` | `loadConformite()` : assemble le tout, lecture seule (contexte du site : voir plus bas). |
 
@@ -39,7 +42,7 @@ Méthode relative (Crelat), méthode absolue (Cabs) et verdict aux jalons 2030 /
 6. Verdict : CONFORME si une méthode calculable est satisfaite ; NON_CONFORME si les deux sont calculables et non satisfaites ;
    INDÉTERMINÉ sinon (avec ce qu'il faut renseigner). Verdict principal = 2030 ; 2040 et 2050 pour information.
 7. Créf refusé si l'année enregistrée n'est plus éligible (données modifiées depuis le choix).
-8. **Réserves froid** SCAP1812 / SCAP1813 : objet CVC vide dans le fichier → **VALEUR_ABSENTE** (décision de Léo), jamais 0.
+8. **Sans composante CVC** (arrêté : « toute la consommation est considérée sur la composante USE »), dont les réserves froid SCAP1812 / SCAP1813 : seuil = USE (D30 ; avant : VALEUR_ABSENTE).
    Une seule ligne sans valeur rend tout l'objectif Cabs non calculable (pas de total partiel).
 
 ## Contexte du site (fin du contexte provisoire)
