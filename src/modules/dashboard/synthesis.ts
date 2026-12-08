@@ -190,7 +190,7 @@ export const DASHBOARD_BANNER = "Données de consommation fictives. Site de dém
 export const DATA_ORIGIN = {
   real: [
     "Données climatiques annuelles de la station OPERAT Saint-Quentin (02320001), fournies par Mira (correction climatique)",
-    "Valeurs Cabs de l'arrêté du 1er août 2025 « valeurs absolues VI » (catégorie CAP18 Restauration)",
+    "Valeurs Cabs de l'arrêté du 1er août 2025 « valeurs absolues VI » (annexe I, toutes catégories à tableau standard)",
     "Référentiel d'activités OPERAT v9.0 et table département → zone climatique (ADEME)",
   ],
   fictive: [

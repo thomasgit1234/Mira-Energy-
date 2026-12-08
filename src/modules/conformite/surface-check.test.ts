@@ -31,7 +31,7 @@ describe("checkCabsSurface — somme des lignes = surface de l'EFA", () => {
   });
 
   it("une erreur Cabs existante est conservée telle quelle", () => {
-    const err = computeCabs(rows, [{ code: "SCAP0401", surfaceM2: 500 }], "H1a", "<400");
+    const err = computeCabs(rows, [{ code: "SCAP1901", surfaceM2: 500 }], "H1a", "<400"); // centre de données : non repris
     expect(checkCabsSurface(err, 999)).toBe(err);
   });
 

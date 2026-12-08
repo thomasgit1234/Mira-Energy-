@@ -5,7 +5,8 @@ import type { AltitudeBand, CabsRow } from "./cabs-source";
 import { checkCabsSurface } from "./surface-check";
 
 /** Le fichier Cabs fourni ne couvre qu'une catégorie : à rappeler à côté d'un code absent (D13). */
-export const CABS_COVERAGE_NOTE = "Le fichier Cabs ne couvre que la catégorie CAP18 (Restauration - Débit de boissons).";
+export const CABS_COVERAGE_NOTE = "Le référentiel Cabs reprend les sous-catégories à tableau standard de l'annexe I de l'arrêté (D30) ; les cas particuliers "
+  + "(centres de données, piscines, zones de froid alimentaire, tribunaux…) ne sont pas encore repris : à saisir depuis l'arrêté.";
 
 export type EfaCabsInput = { id: string; surfaceTotal: number; lines: { subCategoryCode: string; surfaceM2: number }[] };
 export type EfaCabs = { id: string; surfaceTotal: number; codes: string[]; cabs: CabsResult };

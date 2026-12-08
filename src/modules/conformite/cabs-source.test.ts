@@ -12,7 +12,19 @@ describe("parseCabsJson — lecture du format (6.2)", () => {
   it("lit les sous-catégories, l'USE et le CVC par tranche et par zone", () => {
     const r = parseCabsJson(sample([sub("SCAPX1", { "<400": { H1a: 10, H2b: 12 }, "400-800": { H1a: 15 } })]));
     expect(r.issues).toEqual([]);
-    expect(r.rows).toEqual([{ code: "SCAPX1", label: "Libellé SCAPX1", use: 100, cvc: { "<400": { H1a: 10, H2b: 12 }, "400-800": { H1a: 15 } } }]);
+    expect(r.rows).toEqual([{
+      code: "SCAPX1", label: "Libellé SCAPX1", category: "", use: 100, cvc: { "<400": { H1a: 10, H2b: 12 }, "400-800": { H1a: 15 } }, noCvc: false,
+    }]);
+  });
+
+  it("sans composante CVC (arrêté) : USE étalon unique, ou USE par zone et par tranche", () => {
+    const r = parseCabsJson(sample([
+      { ...sub("SCAPFROID", {}, 846), sans_cvc: true, code_categorie: "CAP18" },
+      { ...sub("SCAPZONE", {}, null), sans_cvc: true, use_par_zone_kWh_m2_an: { "<400": { H1a: 52.8 } } },
+    ]));
+    expect(r.issues).toEqual([]);
+    expect(r.rows[0]).toMatchObject({ code: "SCAPFROID", category: "CAP18", use: 846, noCvc: true });
+    expect(r.rows[1]).toMatchObject({ code: "SCAPZONE", use: null, noCvc: true, useByZone: { "<400": { H1a: 52.8 } } });
   });
 
   it("garde une case absente absente (jamais 0), et un objet CVC vide tel quel", () => {
@@ -59,18 +71,24 @@ describe("readCabsFile", () => {
   });
 });
 
-describe("vrai fichier cabs_CAP18_restauration.json", () => {
+describe("vrai fichier cabs_valeurs_absolues_2030.json (annexe I, toutes catégories, D30)", () => {
   const real = readCabsFile(join(process.cwd(), CABS_FILE));
-  it("16 sous-catégories, aucune erreur", () => {
+  const get = (code: string) => real.rows.find((r) => r.code === code)!;
+  it("430 sous-catégories de 59 catégories, aucune erreur", () => {
     expect(real.issues).toEqual([]);
-    expect(real.rows).toHaveLength(16);
-    expect(real.category).toContain("CAP18");
+    expect(real.rows).toHaveLength(430);
+    expect(new Set(real.rows.map((r) => r.category)).size).toBe(59);
   });
-  it("valeurs de contrôle : SCAP1803 et SCAP1801 en H1a < 400 m ; réserves froid sans CVC", () => {
-    const get = (code: string) => real.rows.find((r) => r.code === code)!;
+  it("restauration identique au fichier vérifié par l'équipe : SCAP1803 99 + 133, SCAP1801 57 + 50", () => {
     expect([get("SCAP1803").cvc["<400"]?.H1a, get("SCAP1803").use]).toEqual([99, 133]);
     expect([get("SCAP1801").cvc["<400"]?.H1a, get("SCAP1801").use]).toEqual([57, 50]);
-    expect(get("SCAP1812").cvc).toEqual({});
-    expect(get("SCAP1813").cvc).toEqual({});
+  });
+  it("autres catégories (lues dans l'arrêté) : bureaux SCAP0401 57 + 50, entrepôt SCAP1406 21 + 8 (p. 145)", () => {
+    expect([get("SCAP0401").cvc["<400"]?.H1a, get("SCAP0401").use]).toEqual([57, 50]);
+    expect([get("SCAP1406").cvc["<400"]?.H1a, get("SCAP1406").use, get("SCAP1406").cvc[">=1600"]?.H1a]).toEqual([21, 8, undefined]);
+  });
+  it("réserves froid SCAP1812 / SCAP1813 : pas de composante CVC, toute la consommation sur la USE", () => {
+    expect(get("SCAP1812")).toMatchObject({ noCvc: true, use: 846, cvc: {} });
+    expect(get("SCAP1813")).toMatchObject({ noCvc: true, cvc: {} });
   });
 });

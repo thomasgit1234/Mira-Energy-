@@ -5,7 +5,7 @@ Méthode relative (Crelat), méthode absolue (Cabs) et verdict aux jalons 2030 /
 - **Piste conseillée** : T5 (voir docs/REPARTITION.md)
 - **Page** : `src/app/conformite/page.tsx` — **API** : `GET /api/conformite` (lecture seule, aucune écriture en base)
 - **Données** : comparateur (`loadComparator` : année de référence, consommations annuelles), surfaces (`loadSurfacesContext`),
-  bâtiment (`loadUserSite`, `climateZoneForPostcode`, `SITE_ALTITUDE_BAND`), fichier Cabs `data/referentiels/operat/cabs_CAP18_restauration.json`
+  bâtiment (`loadUserSite`, `climateZoneForPostcode`, `SITE_ALTITUDE_BAND`), fichier Cabs `data/referentiels/operat/cabs_valeurs_absolues_2030.json` (toutes catégories, D30)
 - **Recette** : `docs/RECETTE-6.md`
 
 ## Règles (V7.3 + cadrage Mira du 9 octobre)
@@ -42,7 +42,7 @@ Méthode relative (Crelat), méthode absolue (Cabs) et verdict aux jalons 2030 /
 6. Verdict : CONFORME si une méthode calculable est satisfaite ; NON_CONFORME si les deux sont calculables et non satisfaites ;
    INDÉTERMINÉ sinon (avec ce qu'il faut renseigner). Verdict principal = 2030 ; 2040 et 2050 pour information.
 7. Créf refusé si l'année enregistrée n'est plus éligible (données modifiées depuis le choix).
-8. **Réserves froid** SCAP1812 / SCAP1813 : objet CVC vide dans le fichier → **VALEUR_ABSENTE** (décision de Léo), jamais 0.
+8. **Sans composante CVC** (arrêté : « toute la consommation est considérée sur la composante USE »), dont les réserves froid SCAP1812 / SCAP1813 : seuil = USE (D30 ; avant : VALEUR_ABSENTE).
    Une seule ligne sans valeur rend tout l'objectif Cabs non calculable (pas de total partiel).
 
 ## Contexte du site (fin du contexte provisoire)

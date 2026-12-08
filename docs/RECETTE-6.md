@@ -39,7 +39,7 @@ npm run dev
 `curl http://localhost:3000/api/conformite` → `reference.crefKwh = 52800`, `crelat.objectives = { 2030: 31680, 2040: 26400, 2050: 21120 }`,
 `cabs.objectiveKwh = 278400`, `current = { year: 2025, consumptionKwh: 40500 }`, `verdict.main.status = "CONFORME"`,
 `verdict.main.favorable = "CABS"`, `site = { postcode: "02000", department: "02", zone: "H1a", altitudeBand: "<400", sources }`,
-`otherEfas[0].cabs.code = "SOUS_CATEGORIE_INCONNUE"` (EFA bureaux SCAP0401). Lecture seule.
+`otherEfas[0].cabs` calculable depuis D30 (EFA bureaux SCAP0401 : 53 500 kWh/an). Lecture seule.
 
 ## Remise à l'état du seed
 Supprimer les années 2010–2018 importées et vider `EFA.referenceYear` (`npm run db:studio`).

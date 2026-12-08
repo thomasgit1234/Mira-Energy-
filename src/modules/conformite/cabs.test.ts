@@ -17,12 +17,21 @@ describe("6.2 — cabsThreshold (vrai fichier)", () => {
     expect(r).toMatchObject({ ok: false, code: "VALEUR_ABSENTE" });
     expect(!r.ok && r.message).toContain("H1a");
   });
-  it("réserves froid (CVC vide) → VALEUR_ABSENTE", () => {
-    expect(cabsThreshold(rows, "SCAP1812", "H1a", "<400")).toMatchObject({ ok: false, code: "VALEUR_ABSENTE" });
-    expect(cabsThreshold(rows, "SCAP1813", "H1a", "<400")).toMatchObject({ ok: false, code: "VALEUR_ABSENTE" });
+  it("réserves froid (pas de composante CVC dans l'arrêté) : seuil = USE, quelle que soit la zone : 0 + 846", () => {
+    expect(cabsThreshold(rows, "SCAP1812", "H1a", "<400")).toMatchObject({ ok: true, cvc: 0, use: 846, total: 846 });
+    expect(cabsThreshold(rows, "SCAP1812", "H3", ">=1600")).toMatchObject({ ok: true, total: 846 });
   });
-  it("sous-catégorie inconnue → SOUS_CATEGORIE_INCONNUE", () => {
+  it("USE par zone (logistique de froid négatif) : 52,8 en H1a < 400 m, 60 en Guadeloupe", () => {
+    const code = rows.find((r) => r.useByZone && r.label.includes("froid négatif"))!.code;
+    expect(cabsThreshold(rows, code, "H1a", "<400")).toMatchObject({ ok: true, cvc: 0, use: 52.8, total: 52.8 });
+    expect(cabsThreshold(rows, code, "Guadeloupe", "<400")).toMatchObject({ ok: true, total: 60 });
+  });
+  it("entrepôt à température ambiante SCAP1406, H1a, < 400 m : 21 + 8 = 29 kWh/m²/an", () => {
+    expect(cabsThreshold(rows, "SCAP1406", "H1a", "<400")).toMatchObject({ ok: true, cvc: 21, use: 8, total: 29 });
+  });
+  it("sous-catégorie inconnue ou cas particulier non repris (centre de données) → SOUS_CATEGORIE_INCONNUE", () => {
     expect(cabsThreshold(rows, "SCAP9999", "H1a", "<400")).toMatchObject({ ok: false, code: "SOUS_CATEGORIE_INCONNUE" });
+    expect(cabsThreshold(rows, "SCAP1901", "H1a", "<400")).toMatchObject({ ok: false, code: "SOUS_CATEGORIE_INCONNUE" });
   });
 });
 
@@ -47,8 +56,10 @@ describe("6.2 — computeCabs", () => {
     expect(computeCabs(rows, [], "H1a", "<400")).toMatchObject({ ok: false, code: "SURFACE_MANQUANTE" });
   });
   it("une ligne sans valeur rend tout l'objectif non calculable (pas de total partiel)", () => {
-    expect(computeCabs(rows, [{ code: "SCAP1803", surfaceM2: 800 }, { code: "SCAP1812", surfaceM2: 50 }], "H1a", "<400"))
+    expect(computeCabs(rows, [{ code: "SCAP1803", surfaceM2: 800 }, { code: "SCAP1801", surfaceM2: 50 }], "H1a", "800-1200"))
       .toMatchObject({ ok: false, code: "VALEUR_ABSENTE" });
+    expect(computeCabs(rows, [{ code: "SCAP1803", surfaceM2: 800 }, { code: "SCAP1901", surfaceM2: 50 }], "H1a", "<400"))
+      .toMatchObject({ ok: false, code: "SOUS_CATEGORIE_INCONNUE" });
     expect(computeCabs(rows, [{ code: "INCONNU", surfaceM2: 10 }], "H1a", "<400")).toMatchObject({ ok: false, code: "SOUS_CATEGORIE_INCONNUE" });
   });
 });

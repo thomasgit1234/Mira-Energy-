@@ -31,8 +31,21 @@ Import : `npm run db:import` (idempotent).
   d'import EFA V6.0 (44) et CONSOMMATIONS V9.0 (173).
 - Stations lues à la demande par `src/modules/batiment/stations-source.ts`. Les `spec/` servent aux tests : nos en-têtes leur sont comparés.
 
-## `operat/cabs_CAP18_restauration.json` — valeurs absolues Cabs RÉELLES
-Arrêté du 1er août 2025 « valeurs absolues VI », catégorie CAP18 uniquement. Lu par `src/modules/conformite/cabs-source.ts`.
+## `operat/cabs_valeurs_absolues_2030.json` — valeurs absolues Cabs RÉELLES, toutes catégories (D30)
+- **Source** : arrêté du 1er août 2025 « valeurs absolues VI », annexe I consolidée (valeurs absolues 2030), Bulletin
+  officiel du ministère : https://www.bulletin-officiel.developpement-durable.gouv.fr/notice?id=Bulletinofficiel-0034142
+  (fichier « ATDL2430864A_Annexe I.pdf », 217 pages, non versionné).
+- **Produit par** `node scripts/extraire-cabs.mjs <annexe-I.pdf>` (lecture du texte et de sa position, sans IA) :
+  430 sous-catégories de 59 catégories. Le script affiche ce qu'il n'a pas su lire ; rien n'est deviné.
+- **Contrôles** : la restauration redonne exactement `cabs_CAP18_restauration.json` (saisi par l'équipe) ; toutes les
+  lignes « < 400 m » et USE étalon relues dans le texte brut du PDF sont identiques (aucun écart).
+- **Non repris** (cas particuliers de l'arrêté, « non calculable ») : centres de données (table de PUE), piscines et
+  espaces aqualudiques (plusieurs tableaux CVC), zones de froid alimentaire des GSA, halles, tribunaux, gares maritimes…
+- Lu uniquement par `src/modules/conformite/cabs-source.ts`.
+
+## `operat/cabs_CAP18_restauration.json` — fichier de contrôle
+Saisie de la catégorie CAP18 vérifiée par l'équipe (novembre 2026). Sert de contrôle à `scripts/extraire-cabs.mjs`, qui en
+reprend aussi SCAP1800 et SCAP1811 (tableaux que l'extracteur ne lit pas). L'application ne le lit plus.
 
 ## `climat/coefficients_saint_quentin_02320001.csv` — données climatiques RÉELLES (correction climatique, D10)
 - **Source** : fourni par Mira (méthode OPERAT), station **Saint-Quentin 02320001**, station du référentiel OPERAT pour
