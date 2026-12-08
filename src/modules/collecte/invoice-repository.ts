@@ -2,6 +2,7 @@
 // L'écriture passe par importRows, donc par saveConsumption : source « PDF », TOUJOURS non validé, un mois validé n'est jamais écrasé.
 // Les PDF ne sont pas conservés ; numéros de facture et montants ne sont pas enregistrés en base.
 import { z } from "zod";
+import { isDemoInvoice, parseDemoInvoices } from "./demo-invoice";
 import { checkPeriod, findOverlaps, spreadPeriods, type GasUse, type Period, type PeriodIssue } from "./gas-consumption";
 import { isGasInvoice, parseGasInvoices, type GasInvoice } from "./gas-invoice";
 import { MAX_PDF_PAGES, PdfReadError, readPdfPages } from "./invoice-pdf";
@@ -41,6 +42,11 @@ export async function extractInvoices(files: File[]): Promise<ExtractionResult> 
       const pages = await readPdfPages(new Uint8Array(await file.arrayBuffer()));
       result.pageCount += pages.length;
       // Le fournisseur est reconnu par le contenu : une facture de gaz tient sur plusieurs pages, une facture de propane sur une.
+      // Les factures FICTIVES du jeu de démonstration (phase 10) ont leur propre lecteur et suivent ensuite le chemin du gaz.
+      if (isDemoInvoice(pages)) {
+        result.gas.push(...parseDemoInvoices(pages, name));
+        continue;
+      }
       if (isGasInvoice(pages)) {
         result.gas.push(...parseGasInvoices(pages, name));
         continue;
