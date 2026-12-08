@@ -9,19 +9,19 @@ const elec = (year: number, kwh: number, count = 12): ConsumptionInput => ({ yea
 const gas = (year: number, kwh: number, count = 12): ConsumptionInput => ({ year, energyType: "GAS", months: months(kwh, count) });
 
 describe("buildYearIndicators — brut, corrigé par mois, corrigé/m²", () => {
-  it("restaurant 2023 : électricité corrigée à 25 %, gaz inchangé, kWh corrigés/m² sur 1 200 m²", () => {
+  it("restaurant 2023 : électricité corrigée à 25 %, gaz × 0,90 (énergie finale) non corrigé, kWh corrigés/m² sur 1 200 m²", () => {
     const [r] = buildYearIndicators({ climateRows, consumptions: [elec(2023, 1000), gas(2023, 500)], category: "CAP18", surfaceM2: 1200 });
     const elecFixed = 12000 * 0.75 + 12000 * 0.25 * (2791.295 / 2444.3);
     expect(r.year).toBe(2023);
-    expect(r.consumptionKwh).toBe(18000);
-    expect(r.correctedKwh).toBeCloseTo(elecFixed + 6000, 1);
-    expect(r.correctedKwhPerM2).toBeCloseTo((elecFixed + 6000) / 1200, 2);
+    expect(r.consumptionKwh).toBe(12000 + 6000 * 0.9);
+    expect(r.correctedKwh).toBeCloseTo(elecFixed + 5400, 1);
+    expect(r.correctedKwhPerM2).toBeCloseTo((elecFixed + 5400) / 1200, 2);
     expect(r.status).toBe("OK");
     expect(r.correction).toBe("CORRIGEE");
     expect(r.unknownShares).toEqual([]);
     expect(r.months).toHaveLength(12);
-    expect(r.months[0].rawKwh).toBe(1500);
-    expect(r.months[0].correctedKwh).toBeCloseTo((elecFixed + 6000) / 12, 1);
+    expect(r.months[0].rawKwh).toBe(1450);
+    expect(r.months[0].correctedKwh).toBeCloseTo((elecFixed + 5400) / 12, 1);
   });
 
   it("une ligne par année avec consommation, triées ; année incomplète signalée mais corrigée", () => {

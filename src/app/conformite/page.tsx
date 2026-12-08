@@ -1,3 +1,5 @@
+import { efaParam } from "@/modules/batiment";
+import { EfaSelector } from "@/modules/batiment/EfaSelector";
 import Link from "next/link";
 import { RAW_NOTICE } from "@/modules/comparateur";
 import {
@@ -27,11 +29,14 @@ function Met({ o }: { o: MethodOutcome }) {
   return o.met ? <span className={`${styles.pill} ${styles.pillOk}`}>✓ atteint</span> : <span className={`${styles.pill} ${styles.pillKo}`}>✗ non atteint</span>;
 }
 
-export default async function Page() {
+type PageProps = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export default async function Page({ searchParams }: PageProps) {
+  const efaId = efaParam((await searchParams).efa); // ?efa= explicite, sinon EFA du sélecteur
   let data: ConformiteData | null = null;
   let problem: string | null = null;
   try {
-    data = await loadConformite();
+    data = await loadConformite(efaId);
   } catch (e) {
     problem = e instanceof ConformiteError ? e.message : "Impossible de joindre la base de données : lancez `npm run db:up`, puis rechargez la page.";
     if (!(e instanceof ConformiteError)) console.error(e);
@@ -39,13 +44,16 @@ export default async function Page() {
 
   return (
     <main className="page">
-      <Link href="/" className="back">← Carte du projet</Link>
-      <p className="eyebrow">Tâches 6.1 à 6.3 · Conformité au décret tertiaire</p>
+      <p className="eyebrow">Analyse</p>
       <h1>Conformité de l&apos;EFA</h1>
+      <EfaSelector back="/conformite" efaId={efaId} />
       <p className={styles.banner} role="note" data-testid="demo-banner">{DEMO_BANNER}</p>
-      <p>L&apos;EFA est <strong>conforme si au moins une</strong> des deux méthodes est satisfaite : l&apos;objectif relatif (Crelat) ou
-        l&apos;objectif en valeur absolue (Cabs). Le décret permet de retenir la plus favorable.</p>
-      <p className={styles.hint} data-testid="raw-notice">{RAW_NOTICE} Consommations en kWh d&apos;énergie finale (électricité PRM et gaz PCE).</p>
+      <details className="note">
+        <summary>Règle de conformité</summary>
+        <p>L&apos;EFA est <strong>conforme si au moins une</strong> des deux méthodes est satisfaite : l&apos;objectif relatif (Crelat) ou
+          l&apos;objectif en valeur absolue (Cabs). Le décret permet de retenir la plus favorable.</p>
+        <p data-testid="raw-notice">{RAW_NOTICE} Consommations en kWh d&apos;énergie finale (électricité × 1, gaz PCS × 0,90, propane × 1 : arrêté du 10 avril 2020, annexe I).</p>
+      </details>
 
       {problem && <p role="alert" className={styles.error} data-testid="problem">{problem}</p>}
       {data && <Content data={data} />}
@@ -88,7 +96,10 @@ function Content({ data }: { data: ConformiteData }) {
       {!cabs.ok && cabs.code === "SURFACE_MANQUANTE" && (
         <p className={styles.notice} role="status">Objectif Cabs non calculable : renseignez la <Link href="/surfaces">décomposition des surfaces</Link>.</p>
       )}
-      {!cabs.ok && cabs.code !== "SURFACE_MANQUANTE" && <p className={styles.notice} role="status" data-testid="cabs-problem">Objectif Cabs non calculable : {cabs.message}</p>}
+      {!cabs.ok && cabs.code === "SURFACES_INCOHERENTES" && (
+        <p className={styles.notice} role="status" data-testid="cabs-surfaces">Objectif Cabs non calculable : {cabs.message} <Link href="/surfaces">Corriger les surfaces</Link></p>
+      )}
+      {!cabs.ok && cabs.code !== "SURFACE_MANQUANTE" && cabs.code !== "SURFACES_INCOHERENTES" && <p className={styles.notice} role="status" data-testid="cabs-problem">Objectif Cabs non calculable : {cabs.message}</p>}
 
       <div className={styles.columns}>
         <section className={`${styles.card} ${main.favorable === "CRELAT" ? styles.cardBest : ""}`} aria-labelledby="crelat-title" data-testid="crelat">
