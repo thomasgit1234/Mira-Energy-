@@ -42,24 +42,27 @@ model Building {
 }
 
 model EFA {
-  id            String        @id @default(uuid())
-  buildingId    String
-  building      Building      @relation(fields: [buildingId], references: [id], onDelete: Cascade) // [D3]
-  entityType    String // "SASU", "SCI", "COLLECTIVITE", "PARTICULAR"
-  siret         String?
-  role          String // "OWNER_OCCUPIER", "LANDLORD", "TENANT"
+  id                String        @id @default(uuid())
+  buildingId        String
+  building          Building      @relation(fields: [buildingId], references: [id], onDelete: Cascade) // [D3]
+  entityType        String // "SASU", "SCI", "COLLECTIVITE", "PARTICULAR"
+  siret             String?
+  role              String // "OWNER_OCCUPIER", "LANDLORD", "TENANT"
   // [5.3] année de référence choisie (année pleine entre 2010 et 2019, contrôlée par le module comparateur) ; null = pas encore choisie
-  referenceYear Int?
+  referenceYear     Int?
   // Surface de l'EFA (m²) : la somme de ses lignes de surface doit lui être égale (règle 1.3, une surface par EFA) ;
   // null = repli sur Building.surfaceTotal (bâtiment à une seule EFA)
-  surfaceTotal  Float?
-  surfaces      SurfaceLine[]
-  consumptions  Consumption[]
+  surfaceTotal      Float?
+  surfaces          SurfaceLine[]
+  consumptions      Consumption[]
   // [9.3] utilisateurs locataires rattachés à cette EFA (table de liaison implicite _EfaOccupants) ;
   // le propriétaire, lui, voit toutes les EFA de ses bâtiments (Building.users)
-  occupants     User[]        @relation("EfaOccupants")
+  occupants         User[]        @relation("EfaOccupants")
   // [D29] répartition de la consommation par usage (audit énergétique), par énergie
-  usageShares   UsageShare[]
+  usageShares       UsageShare[]
+  // [D33] part de l'EFA (en %) dans le compteur commun du bâtiment, saisie avec l'EFA ; null = l'EFA ne partage pas de compteur.
+  // Les parts des EFA d'un même bâtiment totalisent 100 % (contrôlé par le code, pas par la base).
+  meterSharePercent Float?
 }
 
 model SurfaceLine {
