@@ -1,4 +1,4 @@
-import { BatimentError, efaParam, formatRnbId, loadBuildingSheet, loadNewBuildingContext, type BuildingSheet, type NewBuildingContext } from "@/modules/batiment";
+import { BatimentError, SUBJECT_SOURCE, efaParam, formatRnbId, loadBuildingSheet, loadNewBuildingContext, subjection, type BuildingSheet, type NewBuildingContext } from "@/modules/batiment";
 import { BuildingForm } from "@/modules/batiment/BuildingForm";
 import { EfaManager } from "@/modules/batiment/EfaManager";
 import { NewBuildingForm } from "@/modules/batiment/NewBuildingForm";
@@ -46,6 +46,9 @@ export default async function Page({ searchParams }: PageProps) {
           <div className={styles.overview}>
             {view && <div className={styles.model}><Building3D model={view.model} selectedEfaId={view.selectedEfaId} linkBase="/batiment" compact /></div>}
             <div className={styles.summary} data-testid="building-summary">
+              <p className={`${styles.wideCell} ${styles.subject}`} data-testid="subjection" data-status={subjection(sheet.surfaceTotal).status} title={SUBJECT_SOURCE}>
+                {subjection(sheet.surfaceTotal).message}
+              </p>
               <div className={styles.wideCell}><span className={styles.k}>Adresse</span><span className={styles.v}>{sheet.address}, {sheet.postcode} {sheet.city}</span></div>
               <div><span className={styles.k}>Surface</span><span className={styles.v}>{sheet.surfaceTotal.toLocaleString("fr-FR")} m²</span></div>
               <div><span className={styles.k}>EFA</span><span className={styles.v}>{sheet.efas.length}</span></div>
