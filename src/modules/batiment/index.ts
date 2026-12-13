@@ -17,6 +17,8 @@ export type { RnbAddress, RnbBuilding, RnbError, RnbErrorCode, RnbLookup, RnbSea
 export { validateBuildingInput, parseSurface, stationDepartment, zoneForPostcode } from "./building-form";
 export type { BuildingInput, BuildingData, BuildingField, BuildingIssue, BuildingCheck, BuildingContext } from "./building-form";
 export { loadBuildingSheet, saveBuilding, BuildingSaveError } from "./building";
+export { SUBJECT_THRESHOLD_M2, SUBJECT_SOURCE, subjection } from "./assujettissement";
+export type { Subjection, SubjectStatus } from "./assujettissement";
 export type { BuildingSheet, SheetEfa } from "./building";
 export { readStations, parseStations, STATIONS_FILE } from "./stations-source";
 export type { Station } from "./stations-source";

@@ -34,6 +34,8 @@ p.warn { padding-left: 12px; }
 .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 18px 16px; padding: 18px 20px; border-radius: var(--radius); border: 1px solid var(--rule); background: #fff; box-shadow: var(--shadow); }
 .summary div { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .wideCell { grid-column: 1 / -1; }
+.subject { margin: 0; padding: 8px 12px; border-radius: 8px; background: #eef7f2; border: 1px solid #bfdccf; font-weight: 600; }
+.subject[data-status="NON_ASSUJETTI"], .subject[data-status="INCONNU"] { background: #fdf6e8; border-color: #e3c58f; }
 .v { font-size: 1.05rem; font-weight: 600; }
 .card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); margin: 16px 0; }
 .card h2 { font-size: 1.05rem; margin: 0 0 8px; color: var(--petrol); }

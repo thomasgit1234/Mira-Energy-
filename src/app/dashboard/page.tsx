@@ -2,7 +2,7 @@ import Link from "next/link";
 import { efaParam } from "@/modules/batiment";
 import { EfaSelector } from "@/modules/batiment/EfaSelector";
 import {
-  DASHBOARD_BANNER, DATA_ORIGIN, STATE_LABELS, buildKpis, fmtKwh, fmtKwhPerM2, fmtKwhYear, fmtM2, loadDashboard, type StepState,
+  DASHBOARD_BANNER, DATA_ORIGIN, DEADLINE_SOURCE, STATE_LABELS, buildKpis, nextDeclaration, fmtKwh, fmtKwhPerM2, fmtKwhYear, fmtM2, loadDashboard, type StepState,
 } from "@/modules/dashboard";
 import styles from "@/modules/dashboard/Dashboard.module.css";
 import { Card, ComparisonView, Empty, KpiTiles, STATUS_TONE, TimelineView, VerdictHero } from "@/modules/dashboard/DashboardParts";
@@ -28,6 +28,7 @@ export default async function Page({ searchParams }: PageProps) {
   const { site, verdict, objectives, followUp, timeline, comparison } = s.sections;
   const next = s.nextAction;
   const kpis = buildKpis(s);
+  const deadline = nextDeclaration(new Date()); // date du jour, recalculée à chaque affichage (page dynamique)
 
   return (
     <main className={`page page-wide ${styles.dashboard}`}>
@@ -63,6 +64,11 @@ export default async function Page({ searchParams }: PageProps) {
             <p>{next.reason}</p>
             {next.action.command && <p className={styles.command}>Commande : <code>{next.action.command}</code></p>}
             {next.action.href && <p><Link href={next.action.href} className={styles.button}>{next.action.label}</Link></p>}
+          </section>
+          <section className={styles.deadline} aria-labelledby="deadline-title" data-testid="next-declaration" title={DEADLINE_SOURCE}>
+            <span className={styles.label} id="deadline-title">Échéance OPERAT</span>
+            <p>{deadline.message}</p>
+            <p className={styles.deadlineDays}>{deadline.daysLeft === 0 ? "C'est aujourd'hui." : `Dans ${deadline.daysLeft} jours.`}</p>
           </section>
         </div>
       </div>
