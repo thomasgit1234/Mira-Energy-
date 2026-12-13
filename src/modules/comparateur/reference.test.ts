@@ -10,8 +10,8 @@ import {
 const NBSP = " "; // séparateur de milliers français (espace fine insécable)
 /** correctedKwh absent = année non corrigeable (statut de correction NON_CORRIGEABLE). */
 const ind = (year: number, status: YearStatus, consumptionKwh: number | null = null, correctedKwh: number | null = null): YearIndicator => ({
-  year, status, consumptionKwh, correctedKwh, correctedKwhPerM2: null, monthCount: status === "PAS_DE_CONSOMMATION" ? 0 : 12,
-  correction: correctedKwh === null ? "NON_CORRIGEABLE" : "CORRIGEE", correctionProblem: null, unknownShares: [], months: [],
+  year, energies: [], status, consumptionKwh, correctedKwh, correctedKwhPerM2: null, monthCount: status === "PAS_DE_CONSOMMATION" ? 0 : 12,
+  correction: correctedKwh === null ? "NON_CORRIGEABLE" : "CORRIGEE", correctionProblem: null, unknownShares: [], sharesOrigins: {}, months: [],
 });
 
 describe("5.1 — éligibilité d'une année de référence", () => {
@@ -58,7 +58,7 @@ describe("5.1 — buildComparatorRows", () => {
   it("liste 2010 à 2019 (années manquantes complétées) puis les années postérieures, triées", () => {
     expect(rows.map((r) => r.year)).toEqual([2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2025]);
     expect(rows[0]).toEqual({
-      year: 2010, consumptionKwh: null, correctedKwh: null, correction: null, status: "PAS_DE_CONSOMMATION",
+      year: 2010, energies: [], missingEnergies: [], consumptionKwh: null, correctedKwh: null, correction: null, status: "PAS_DE_CONSOMMATION",
       eligible: false, ineligibleReason: "pas de consommation", isSuggested: false,
     });
   });
@@ -165,7 +165,7 @@ describe("5.2 — suggestReferenceYear", () => {
     const rows = buildComparatorRows(indicators, suggested!.year);
     expect(rows.filter((r) => r.isSuggested).map((r) => r.year)).toEqual([2013]);
     expect(rows.find((r) => r.year === 2011)?.ineligibleReason).toBe("année incomplète");
-    expect(rows.find((r) => r.year === 2015)).toMatchObject({ eligible: true, consumptionKwh: 48000 });
+    expect(rows.find((r) => r.year === 2015)).toMatchObject({ eligible: true, consumptionKwh: 46200 });
     // Chaque année 2010-2019 de la démo est dans le fichier Saint-Quentin : corrigée calculée, différente du brut (électricité à 25 %).
     const r2013 = rows.find((r) => r.year === 2013)!;
     expect(r2013.correction).toBe("CORRIGEE");

@@ -46,7 +46,7 @@ Aucune table nouvelle. `Building.climateZone = 02320001` après `npm run db:seed
 | 2 | Lire la ligne 2019 | brute **47 700** · corrigée **48 188** · **40,16** kWh corrigés/m² · « Corrigée » | ☐ |
 | 3 | Lire la ligne 2025 | brute **40 500** · corrigée **41 651** · **34,71** · « Corrigée » | ☐ |
 | 4 | Ouvrir « Détail par mois » 2025 | 12 mois : janvier 3 900 → 4 011 ; avril 3 000 → 3 085 | ☐ |
-| 5 | Importer `consommations-demo-2010-2018.csv` (/collecte/import), revenir | 2013 : 52 800 → 51 532 ; 2015 (électricité + gaz) : 48 000 → 48 334 (le gaz n'est pas corrigé) ; 2011 « Année incomplète (8/12 mois) » | ☐ |
+| 5 | Importer `consommations-demo-2010-2018.csv` (/collecte/import), revenir | 2013 : 52 800 → 51 532 ; 2015 (électricité + gaz × 0,90) : 46 200 → 46 534 (le gaz n'est pas corrigé) ; 2011 « Année incomplète (8/12 mois) » | ☐ |
 | 6 | Saisie manuelle 2026 : janvier | 2026 : « Non corrigeable », corrigée « — », encadré « Année non corrigeable : 2026 » ; brute affichée | ☐ |
 | 7 | `npm run db:studio` → Building → `climateZone` = 02037002, recharger | Encadré « …rattaché à la station 02037002… lancez npm run db:seed » ; toutes les années « Non corrigeable » | ☐ |
 | 8 | `npm run db:seed`, recharger | La correction revient | ☐ |

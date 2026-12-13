@@ -5,7 +5,8 @@
 // Objectif Cabs de l'EFA (kWh/an) = Σ sur les lignes de surface de [seuil de la sous-catégorie × surface de la ligne].
 import type { AltitudeBand, CabsRow } from "./cabs-source";
 
-export type CabsErrorCode = "SOUS_CATEGORIE_INCONNUE" | "VALEUR_ABSENTE" | "SURFACE_MANQUANTE" | "FICHIER_INDISPONIBLE";
+// SURFACES_INCOHERENTES : somme des lignes ≠ surface de l'EFA (posé par surface-check.ts, pas par computeCabs).
+export type CabsErrorCode = "SOUS_CATEGORIE_INCONNUE" | "VALEUR_ABSENTE" | "SURFACE_MANQUANTE" | "SURFACES_INCOHERENTES" | "FICHIER_INDISPONIBLE";
 export type CabsError = { ok: false; code: CabsErrorCode; message: string };
 
 export type CabsThreshold = { ok: true; code: string; label: string; cvc: number; use: number; total: number };
@@ -15,15 +16,17 @@ export function cabsThreshold(rows: CabsRow[], subCategoryCode: string, zone: st
   if (!row) {
     return { ok: false, code: "SOUS_CATEGORIE_INCONNUE", message: `Sous-catégorie ${subCategoryCode} absente du référentiel Cabs.` };
   }
-  const cvc = row.cvc[altitudeBand]?.[zone];
-  if (cvc === undefined) {
+  // Sous-catégorie sans composante CVC (arrêté) : CVC = 0, toute la consommation est sur la USE (étalon ou de la zone).
+  const cvc = row.noCvc ? 0 : row.cvc[altitudeBand]?.[zone];
+  const use = row.useByZone ? row.useByZone[altitudeBand]?.[zone] : row.use ?? undefined;
+  if (cvc === undefined || use === undefined) {
     return {
       ok: false,
       code: "VALEUR_ABSENTE",
       message: `Pas de valeur Cabs définie pour ${subCategoryCode} (${row.label}) en zone ${zone}, altitude ${altitudeBand}.`,
     };
   }
-  return { ok: true, code: row.code, label: row.label, cvc, use: row.use, total: cvc + row.use };
+  return { ok: true, code: row.code, label: row.label, cvc, use, total: cvc + use };
 }
 
 /** Ligne de surface de l'EFA, déjà traduite en code de sous-catégorie OPERAT. */

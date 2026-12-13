@@ -1,0 +1,2 @@
+# Un PDF est binaire : jamais de conversion des fins de ligne (elle casserait la table des positions du fichier).
+*.pdf binary

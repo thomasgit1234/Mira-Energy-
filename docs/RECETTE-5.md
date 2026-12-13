@@ -30,7 +30,7 @@ Puis importer l'historique fictif : **http://localhost:3000/collecte/import** �
 | 3 | Lire la suggestion | « Année la plus consommatrice (suggérée) **2013** — 52 800 kWh » + aide « L'année où vous avez le plus consommé… » | ☐ |
 | 4 | Regarder la barre 2013 | Contour pointillé épais + libellé au-dessus (pas seulement la couleur) | ☐ |
 | 5 | Regarder 2011 | Barre hachurée grise, « non éligible » ; tableau : « non : année incomplète » | ☐ |
-| 6 | Regarder 2015 | 48 000 kWh (électricité + gaz), éligible | ☐ |
+| 6 | Regarder 2015 | 46 200 kWh (30 000 électricité + 18 000 gaz × 0,90), éligible | ☐ |
 | 7 | Tableau, années suivantes | 2020 et 2021 : « 2020 et 2021 : exclues du suivi des objectifs » ; 2022–2025 : « hors période » | ☐ |
 | 8 | Mention sous le titre | « Le choix se fait sur la consommation brute ; la consommation corrigée du climat est affichée à côté, pour information. » | ☐ |
 | 9 | Bloc « Année de référence » | « Aucune année de référence n'est encore choisie » + bouton « Retenir cette année (2013) » ; la liste ne propose que les années éligibles (pas 2011) | ☐ |
@@ -39,7 +39,7 @@ Puis importer l'historique fictif : **http://localhost:3000/collecte/import** �
 
 Valeurs attendues (kWh brut / kWh corrigé, station Saint-Quentin 02320001, relevées le 18 octobre 2026) :
 2010 46 800 / 45 011 · 2011 32 000 / 32 764 (incomplète) · 2012 49 200 / 48 793 · **2013 52 800 / 51 532** ·
-2014 45 600 / 47 190 · 2015 48 000 / 48 334 (gaz non corrigé) · 2016 44 400 / 44 200 · 2017 50 400 / 50 759 ·
+2014 45 600 / 47 190 · 2015 46 200 / 46 534 (gaz × 0,90, non corrigé du climat) · 2016 44 400 / 44 200 · 2017 50 400 / 50 759 ·
 2018 43 200 / 43 801 · 2019 47 700 / 48 188. La suggestion reste **2013** (brut le plus élevé ; ici, c'est aussi la
 corrigée la plus élevée, mais la règle porte sur le brut, D11).
 

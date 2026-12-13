@@ -9,7 +9,7 @@
 .head, .row { display: grid; grid-template-columns: 1.3fr 1.5fr 120px 90px; gap: 8px; align-items: center; }
 .head { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
 .row { padding: 8px; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
-.row select, .row input { width: 100%; padding: 8px; border: 1px solid #b9c4bf; border-radius: 6px; font: inherit; background: #fff; }
+.row select, .row input { width: 100%; padding: 8px; border: 1px solid #d0dbd7; border-radius: 9px; font: inherit; background: #fff; }
 .errors { grid-column: 1 / -1; margin: 4px 0 0; padding-left: 18px; color: #b3261e; font-size: .9rem; }
 .empty { color: var(--muted); margin: 6px 0; }
 .actions { display: flex; gap: 10px; margin-top: 16px; }

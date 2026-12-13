@@ -4,9 +4,10 @@
 // Règles du cadrage Mira (9 octobre) :
 // - l'année de référence est une année PLEINE de 12 mois, entre 2010 et 2019 inclus ; jamais une moyenne ;
 // - 2020 et 2021 se déclarent sur OPERAT mais sont exclues comme référence et du suivi des objectifs ;
-// - comparaison et suggestion sur consommations BRUTES (kWh d'énergie finale) ; la consommation corrigée du climat
+// - comparaison et suggestion sur consommations BRUTES : somme de toutes les énergies, chacune × son coefficient d'énergie
+//   finale (src/lib/final-energy.ts, D25 ; calcul dans le module climat) ; la consommation corrigée du climat
 //   (module climat) est affichée à côté, pour information (D10, D11).
-import type { CorrectionStatus, YearIndicator, YearStatus } from "@/modules/climat";
+import type { CorrectionStatus, YearEnergy, YearIndicator, YearStatus } from "@/modules/climat";
 
 export const REFERENCE_PERIOD = { from: 2010, to: 2019 } as const;
 export const EXCLUDED_YEARS: readonly number[] = [2020, 2021];
@@ -14,7 +15,7 @@ export const EXCLUDED_YEARS: readonly number[] = [2020, 2021];
 /** Bandeau de démonstration : supprimer cette constante (ou la mettre à null) quand les données seront réelles. */
 export const DEMO_BANNER: string | null = "Données de démonstration fictives.";
 export const SUGGESTION_HELP = "L'année où vous avez le plus consommé est souvent la plus favorable.";
-export const RAW_NOTICE = "Le choix se fait sur la consommation brute ; la consommation corrigée du climat est affichée à côté, pour information.";
+export const RAW_NOTICE = "Le choix se fait sur la consommation brute, toutes énergies additionnées en énergie finale ; la consommation corrigée du climat est affichée à côté, pour information.";
 export const SUGGESTED_LABEL = "Année la plus consommatrice (suggérée)";
 
 export const INELIGIBLE_REASONS = {
@@ -51,7 +52,11 @@ export function ineligibleReason(row: RowLike): string | null {
 
 export type ComparatorRow = {
   year: number;
-  /** Consommation brute (kWh). */
+  /** Détail par énergie (kWh facturés, coefficient, kWh d'énergie finale) ; vide sans consommation. */
+  energies: YearEnergy[];
+  /** Énergies présentes d'autres années mais absentes de celle-ci : le total peut être incomplet (signalé, pas bloquant). */
+  missingEnergies: string[];
+  /** Consommation brute (kWh d'énergie finale). */
   consumptionKwh: number | null;
   /** Consommation corrigée du climat (kWh) ; null si pas de consommation ou année non corrigeable. */
   correctedKwh: number | null;
@@ -74,12 +79,16 @@ export function buildComparatorRows(indicators: YearIndicator[], suggestedYear: 
     ...Array.from({ length: REFERENCE_PERIOD.to - REFERENCE_PERIOD.from + 1 }, (_, i) => REFERENCE_PERIOD.from + i),
     ...[...new Set(later)].sort((a, b) => a - b),
   ];
+  const known = [...new Set(indicators.flatMap((r) => r.energies.map((e) => e.energyType)))].sort();
   return years.map((year) => {
     const r = byYear.get(year);
+    const energies = r?.energies ?? [];
     const row: RowLike = { year, status: r?.status ?? "PAS_DE_CONSOMMATION" };
     const reason = ineligibleReason(row);
     return {
       year,
+      energies,
+      missingEnergies: energies.length === 0 ? [] : known.filter((k) => !energies.some((e) => e.energyType === k)),
       consumptionKwh: r?.consumptionKwh ?? null,
       correctedKwh: r?.correctedKwh ?? null,
       correction: r?.correction ?? null,

@@ -19,6 +19,8 @@ data/private/
 data/prive/
 *.pdf
 !docs/**/*.pdf
+# factures FICTIVES du jeu de démonstration (bandeau « FACTURE FICTIVE », D31) : seule exception, nommée fichier par fichier
+!public/exemples/jeu-demo/factures-gaz-2026/DEMO-GN-2026-*.pdf
 
 # système / éditeurs
 .DS_Store

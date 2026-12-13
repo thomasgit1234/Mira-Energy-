@@ -13,6 +13,12 @@ export type {
 export { USAGE_SHARES, ACTIVITY_LABELS, sharesFor, efaCategory } from "./usage-shares";
 export type { ShareEnergy } from "./usage-shares";
 export { buildYearIndicators, STATUS_LABELS, CORRECTION_LABELS, YEAR_STATUSES } from "./indicators";
-export type { YearIndicator, YearStatus, ConsumptionInput, BuildInput } from "./indicators";
+export type { YearIndicator, YearEnergy, YearStatus, ConsumptionInput, BuildInput } from "./indicators";
 export { loadClimatIndicators, loadClimateRows, ClimatError } from "./repository";
 export type { ClimatIndicators } from "./repository";
+export {
+  USE_LABELS, USE_HINTS, SOURCE_LABELS, TOTAL_TOLERANCE, breakdownTotal, checkBreakdown, breakdownShares, resolveShares, groupBreakdowns, sharesByEnergy,
+} from "./usage-breakdown";
+export type { Breakdown, BreakdownIssue, SharesOrigin, ResolvedShares } from "./usage-breakdown";
+export { loadUsageContext, saveUsageBreakdown, deleteUsageBreakdown, UsageError } from "./usage-repository";
+export type { UsageContext, UsageEnergy } from "./usage-repository";

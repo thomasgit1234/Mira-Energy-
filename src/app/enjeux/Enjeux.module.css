@@ -1,0 +1,54 @@
+/* Page « Réglementation ». Deux couleurs repères : pétrole (décret tertiaire), corail (BACS). */
+.lead { color: var(--muted); max-width: 60ch; margin: 0 0 22px; font-size: 1.02rem; }
+
+.figures { list-style: none; padding: 0; margin: 0 0 22px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.figure { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: grid; gap: 2px; }
+.figureIcon { width: 34px; height: 34px; border-radius: 10px; background: var(--petrol-soft); color: var(--petrol); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+.figureValue { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; }
+.figureLabel { font-size: .84rem; color: var(--muted); }
+
+.laws { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-bottom: 18px; }
+@media (max-width: 420px) { .laws { grid-template-columns: 1fr; } }
+.law { --tone: var(--petrol); background: var(--surface); border: 1px solid var(--rule); border-top: 4px solid var(--tone); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+.law h2 { margin: 2px 0 0; font-size: 1.3rem; }
+.kicker { margin: 0; font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; font-weight: 700; color: var(--tone); }
+.sub { margin: 2px 0 14px; color: var(--muted); font-size: .84rem; }
+.rules { margin: 0; display: grid; gap: 12px; flex: 1; }
+.rules div { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.rules dt { font-weight: 600; font-size: .86rem; }
+.rules dd { margin: 0; font-size: .88rem; color: #3b4a46; }
+@media (max-width: 520px) { .rules div { grid-template-columns: 1fr; gap: 2px; } }
+.lawFoot { margin-top: 16px; }
+.lawLink { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; text-decoration: none; font-size: .9rem; }
+.lawNote { font-size: .82rem; color: var(--muted); }
+
+.tag_dt { --tone: var(--petrol); }
+.tag_bacs { --tone: var(--coral); }
+.tag_both { --tone: linear-gradient(90deg, var(--petrol) 50%, var(--coral) 50%); }
+
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); padding: 20px 22px; box-shadow: var(--shadow); margin-bottom: 18px; }
+.panelHead h2 { margin: 2px 0 12px; font-size: 1.15rem; }
+.diagram { width: 100%; height: auto; display: block; max-width: 900px; margin: 0 auto; }
+
+.timeline { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); position: relative; }
+.timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 2px; background: var(--rule); }
+.tick { display: grid; grid-template-rows: 24px 14px auto; align-content: start; justify-items: center; text-align: center; gap: 6px; padding: 0 6px; position: relative; }
+.tickDate { font-weight: 700; font-size: 1rem; }
+.tickDot { width: 14px; height: 14px; border-radius: 50%; background: var(--tone); border: 3px solid #fff; box-shadow: 0 0 0 1px var(--rule); }
+.tag_both .tickDot { background: linear-gradient(90deg, var(--petrol) 50%, var(--coral) 50%); }
+.tickText { font-size: .8rem; color: #3b4a46; }
+@media (max-width: 760px) {
+  .timeline { grid-template-columns: 1fr; gap: 10px; }
+  .timeline::before { left: 62px; right: auto; top: 0; bottom: 0; width: 2px; height: auto; }
+  .tick { grid-template-rows: auto; grid-template-columns: 48px 14px minmax(0, 1fr); justify-items: start; align-items: center; text-align: left; gap: 10px; }
+}
+.legend { display: flex; gap: 16px; margin: 16px 0 0; font-size: .8rem; color: var(--muted); }
+.key { display: inline-flex; align-items: center; gap: 6px; }
+.key::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--tone); }
+
+.mira { background: linear-gradient(135deg, #0c3f39, #0f5c53); color: #fff; border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px; }
+.mira h2 { margin: 0 0 12px; font-size: 1.1rem; }
+.mira ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.mira a { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, .08); font-size: .9rem; }
+.mira a:hover { background: rgba(255, 255, 255, .16); }
+.sources { margin: 4px 0 8px; padding-left: 18px; }
