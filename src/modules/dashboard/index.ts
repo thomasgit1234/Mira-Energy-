@@ -15,6 +15,8 @@ export type {
 } from "./trajectory";
 export { loadDashboard } from "./repository";
 export { buildKpis } from "./kpis";
+export { DEADLINE_SOURCE, nextDeclaration } from "./deadline";
+export type { NextDeclaration } from "./deadline";
 export type { Kpis } from "./kpis";
 // Maquette 3D du bâtiment (Building3D.tsx est un composant client : l'importer directement depuis son fichier).
 export { buildBuildingModel, M2_PER_LEVEL, LEVEL_RANGE } from "./building-model";
