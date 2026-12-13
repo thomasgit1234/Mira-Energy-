@@ -5,11 +5,13 @@ import { useRef, useState } from "react";
 import styles from "./Collecte.module.css";
 import { checkAnnual, sumSites, type AnnualRow, type EnedisFile } from "./enedis-source";
 import type { ImportResult } from "./repository";
+import type { SharePartText } from "./sharing-key";
+import { SharesReport, SharingKeyFields, sharingKeyState, type KeyEfa } from "./SharingKeyFields";
 
 type Row = { year: string; kwh: string; included: boolean; note: string };
 const toRows = (list: AnnualRow[]): Row[] => list.map((r) => ({ year: String(r.year), kwh: String(r.kwh).replace(".", ","), included: r.included, note: r.note }));
 
-export function EnedisForm({ efaId }: { efaId: string }) {
+export function EnedisForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[] }) {
   const input = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<EnedisFile | null>(null);
   const [chosen, setChosen] = useState<Set<number>>(new Set());
@@ -17,6 +19,7 @@ export function EnedisForm({ efaId }: { efaId: string }) {
   const [busy, setBusy] = useState<"read" | "save" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
+  const [split, setSplit] = useState<SharePartText[] | null>(null); // compteur partagé (D33) : null = non
 
   function choose(f: EnedisFile, lines: Set<number>) {
     setChosen(lines);
@@ -55,6 +58,8 @@ export function EnedisForm({ efaId }: { efaId: string }) {
 
   const kept = rows.filter((r) => r.included);
   const invalid = kept.filter((r) => !checkAnnual(r).ok).length;
+  const key = sharingKeyState(split);
+  const keptKwh = invalid > 0 ? null : kept.reduce((s, r) => s + (checkAnnual(r) as { kwh: number }).kwh, 0);
 
   async function save() {
     setBusy("save");
@@ -63,11 +68,11 @@ export function EnedisForm({ efaId }: { efaId: string }) {
       const res = await fetch("/api/collecte/enedis", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ efaId, years: kept.map(({ year, kwh }) => ({ year, kwh })) }),
+        body: JSON.stringify({ efaId, years: kept.map(({ year, kwh }) => ({ year, kwh })), split: key.split }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return setError(data.error ?? "Enregistrement impossible.");
-      setResult({ reports: data.reports, summary: data.summary });
+      setResult({ reports: data.reports, summary: data.summary, shares: data.shares });
     } catch {
       setError("Le serveur ne répond pas. Vérifiez que `npm run dev` tourne.");
     } finally {
@@ -141,13 +146,14 @@ export function EnedisForm({ efaId }: { efaId: string }) {
               </tbody>
             </table>
           </div>
+          <SharingKeyFields efaId={efaId} efas={efas} split={split} onChange={(s) => { setSplit(s); setResult(null); setError(null); }} totalKwh={keptKwh} />
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} data-testid="save-enedis" onClick={save} disabled={busy !== null || kept.length === 0 || invalid > 0}>
+            <button type="button" className={styles.primary} data-testid="save-enedis" onClick={save} disabled={busy !== null || kept.length === 0 || invalid > 0 || !key.ok}>
               {busy === "save" ? "Enregistrement…" : `Enregistrer ${kept.length} année(s) d'électricité`}
             </button>
           </div>
           <p className={styles.hintSmall}>
-            {invalid > 0 ? `${invalid} année(s) à corriger ou à décocher.` : "Les mois sont enregistrés non validés ; un mois déjà validé n'est jamais écrasé."}
+            {invalid > 0 ? `${invalid} année(s) à corriger ou à décocher.` : !key.ok ? "Corrigez la clé de répartition." : "Les mois sont enregistrés non validés ; un mois déjà validé n'est jamais écrasé."}
           </p>
         </>
       )}
@@ -155,6 +161,7 @@ export function EnedisForm({ efaId }: { efaId: string }) {
       {result && (
         <div className={`${styles.report} ${result.summary.skippedCount > 0 ? styles.reportWarn : ""}`} role="status" data-testid="enedis-report">
           <p><strong>{result.summary.writtenCount}</strong> mois d&apos;électricité enregistrés (non validés).</p>
+          <SharesReport shares={result.shares} efas={efas} />
           {result.summary.skippedCount > 0 && <p><strong>{result.summary.skippedCount}</strong> mois ignorés car déjà validés : l&apos;année mélange alors deux origines, vérifiez son total.</p>}
           <p><a href="/collecte/courbes">Voir les courbes par énergie</a></p>
         </div>
