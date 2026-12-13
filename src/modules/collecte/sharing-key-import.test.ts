@@ -1,15 +1,12 @@
-// D33 — preuve de bout en bout (sans base réelle) : un compteur partagé importé UNE fois est écrit sur chaque EFA de la clé,
-// par saveConsumption, toujours non validé ; la clé est refusée si une EFA n'est pas accessible ou pas du même bâtiment.
+// D33 — preuve de bout en bout (sans base réelle) : un compteur commun importé UNE fois est écrit sur chaque EFA selon la clé
+// SAISIE AVEC LES EFA (lue en base, jamais reçue du navigateur), par saveConsumption, toujours non validé.
 // La base est simulée en mémoire ; la règle d'écriture est la VRAIE planMonthWrites (celle de saveConsumption).
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { SaveConsumptionInput } from "@/lib/consumption-writer";
 
 // M. Dupont possède le bâtiment b1 (restaurant + bureaux) et le bâtiment b2 (entrepôt). Le locataire n'occupe que les bureaux.
-const EFAS = [
-  { id: "resto", buildingId: "b1", users: ["dupont"], occupants: [] as string[] },
-  { id: "bureaux", buildingId: "b1", users: ["dupont"], occupants: ["locataire"] },
-  { id: "entrepot", buildingId: "b2", users: ["dupont"], occupants: [] as string[] },
-];
+type Efa = { id: string; buildingId: string; users: string[]; occupants: string[]; meterSharePercent: number | null };
+let EFAS: Efa[] = [];
 let currentUser = { id: "dupont", role: "OWNER" };
 const store = new Map<string, { kwh: number; validated: boolean }>(); // « efa|année|énergie|mois »
 const calls: SaveConsumptionInput[] = [];
@@ -18,11 +15,14 @@ vi.mock("@/lib/db", () => ({
   db: {
     user: { findUnique: vi.fn(async () => currentUser) },
     eFA: {
-      findMany: vi.fn(async (args: { where: { id?: { in: string[] } } }) => {
-        if (args.where.id) return EFAS.filter((e) => args.where.id!.in.includes(e.id)).map((e) => ({ buildingId: e.buildingId }));
-        return EFAS.filter((e) => e.users.includes(currentUser.id) || e.occupants.includes(currentUser.id)).map((e) => ({
-          id: e.id, building: { users: e.users.map((id) => ({ id })) }, occupants: e.occupants.map((id) => ({ id })),
-        }));
+      findMany: vi.fn(async () => EFAS.filter((e) => e.users.includes(currentUser.id) || e.occupants.includes(currentUser.id)).map((e) => ({
+        id: e.id, building: { users: e.users.map((id) => ({ id })) }, occupants: e.occupants.map((id) => ({ id })),
+      }))),
+      findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
+        const efa = EFAS.find((e) => e.id === where.id);
+        if (!efa) return null;
+        const siblings = EFAS.filter((e) => e.buildingId === efa.buildingId).sort((a, b) => a.id.localeCompare(b.id));
+        return { building: { efAs: siblings.map((e) => ({ id: e.id, meterSharePercent: e.meterSharePercent })) } };
       }),
     },
   },
@@ -54,8 +54,15 @@ const rows = [
   { year: "2025", month: "1", energy: "électricité", kwh: "4000" },
   { year: "2025", month: "2", energy: "électricité", kwh: "3001" },
 ];
-const quarter = [{ efaId: "resto", percent: "3/4" }, { efaId: "bureaux", percent: "1/4" }];
 const kwh = (efa: string, m: number) => store.get(`${efa}|2025|ELECTRICITY|${m}`)?.kwh;
+/** Parts saisies avec les EFA du bâtiment b1. */
+function shares(resto: number | null, bureaux: number | null) {
+  EFAS = [
+    { id: "bureaux", buildingId: "b1", users: ["dupont"], occupants: ["locataire"], meterSharePercent: bureaux },
+    { id: "entrepot", buildingId: "b2", users: ["dupont"], occupants: [], meterSharePercent: null },
+    { id: "resto", buildingId: "b1", users: ["dupont"], occupants: [], meterSharePercent: resto },
+  ];
+}
 
 async function refused(p: Promise<unknown>): Promise<{ status: number; message: string }> {
   try {
@@ -67,57 +74,70 @@ async function refused(p: Promise<unknown>): Promise<{ status: number; message: 
   throw new Error("aurait dû être refusé");
 }
 
-describe("compteur partagé : une importation, deux EFA (clé 3/4 - 1/4)", () => {
+describe("compteur commun : une importation, réparti selon la clé saisie avec les EFA", () => {
   beforeEach(() => {
     store.clear();
     calls.length = 0;
     currentUser = { id: "dupont", role: "OWNER" };
+    shares(60, 40);
   });
 
-  it("CSV : chaque mois est réparti 3/4 - 1/4, total conservé, non validé, clé gardée en trace", async () => {
-    const r = await importRows({ efaId: "resto", rows, split: quarter });
-    expect([kwh("resto", 1), kwh("bureaux", 1), kwh("resto", 2), kwh("bureaux", 2)]).toEqual([3000, 1000, 2250.75, 750.25]);
+  it("CSV : chaque mois est réparti selon les parts des EFA (60 / 40), total conservé, non validé, clé gardée en trace", async () => {
+    const r = await importRows({ efaId: "resto", rows, shared: true });
+    expect([kwh("bureaux", 1), kwh("resto", 1), kwh("bureaux", 2), kwh("resto", 2)]).toEqual([1600, 2400, 1200.4, 1800.6]);
     expect(calls.every((c) => c.validated === false && c.source === "PDF")).toBe(true);
-    expect(calls[0].rawData).toEqual({ sharedMeter: { percent: 75, key: [{ efaId: "resto", percent: 75 }, { efaId: "bureaux", percent: 25 }] } });
+    expect(calls[0].rawData).toEqual({ sharedMeter: { percent: 40, key: [{ efaId: "bureaux", percent: 40 }, { efaId: "resto", percent: 60 }] } });
     expect(r.shares).toEqual([
-      { efaId: "resto", percent: 75, writtenCount: 2, skippedCount: 0 },
-      { efaId: "bureaux", percent: 25, writtenCount: 2, skippedCount: 0 },
+      { efaId: "bureaux", percent: 40, writtenCount: 2, skippedCount: 0 },
+      { efaId: "resto", percent: 60, writtenCount: 2, skippedCount: 0 },
     ]);
+  });
+
+  it("une autre clé saisie (3/4 - 1/4) donne une autre répartition : rien n'est figé", async () => {
+    shares(75, 25);
+    await importRows({ efaId: "bureaux", rows, shared: true });
+    expect([kwh("resto", 1), kwh("bureaux", 1)]).toEqual([3000, 1000]);
   });
 
   it("un mois VALIDÉ d'une des EFA n'est pas écrasé ; l'autre EFA reçoit quand même sa part", async () => {
     store.set("bureaux|2025|ELECTRICITY|1", { kwh: 999, validated: true });
-    const r = await importRows({ efaId: "resto", rows, split: quarter });
-    expect([kwh("resto", 1), kwh("bureaux", 1)]).toEqual([3000, 999]);
+    const r = await importRows({ efaId: "resto", rows, shared: true });
+    expect([kwh("resto", 1), kwh("bureaux", 1)]).toEqual([2400, 999]);
     expect(r.shares?.find((s) => s.efaId === "bureaux")).toMatchObject({ writtenCount: 1, skippedCount: 1 });
   });
 
   it("export Enedis : l'année est répartie par jours, puis chaque mois selon la clé ; le total annuel est conservé", async () => {
-    await saveEnedis({ efaId: "resto", years: [{ year: "2025", kwh: "36500" }], split: quarter });
-    const total = (efa: string) => [...store].filter(([k]) => k.startsWith(`${efa}|`)).reduce((s, [, v]) => s + v.kwh, 0);
-    expect([Math.round(total("resto") * 100) / 100, Math.round(total("bureaux") * 100) / 100]).toEqual([27375, 9125]);
-    expect(calls[0].rawData).toMatchObject({ spread: "ANNUAL", annualKwh: 36500, sharedMeter: { percent: 75 } });
+    await saveEnedis({ efaId: "resto", years: [{ year: "2025", kwh: "36500" }], shared: true });
+    const total = (efa: string) => Math.round([...store].filter(([k]) => k.startsWith(`${efa}|`)).reduce((s, [, v]) => s + v.kwh, 0) * 100) / 100;
+    expect([total("resto"), total("bureaux")]).toEqual([21900, 14600]);
+    expect(calls[0].rawData).toMatchObject({ spread: "ANNUAL", annualKwh: 36500, sharedMeter: { percent: 40 } });
   });
 
-  it("sans clé : comportement inchangé (une seule EFA)", async () => {
+  it("sans « compteur commun » : comportement inchangé (une seule EFA)", async () => {
     const r = await importRows({ efaId: "resto", rows });
     expect([kwh("resto", 1), kwh("bureaux", 1)]).toEqual([4000, undefined]);
     expect(r.shares).toBeUndefined();
   });
 
-  it("refuse une clé fausse, une EFA d'un autre bâtiment, une clé sans l'EFA choisie : rien n'est écrit", async () => {
-    expect(await refused(importRows({ efaId: "resto", rows, split: [{ efaId: "resto", percent: "70" }, { efaId: "bureaux", percent: "20" }] })))
-      .toEqual({ status: 422, message: "Clé de répartition refusée : Les parts totalisent 90 % au lieu de 100 %." });
-    expect((await refused(importRows({ efaId: "resto", rows, split: [{ efaId: "resto", percent: "50" }, { efaId: "entrepot", percent: "50" }] }))).message)
-      .toBe("Clé de répartition refusée : toutes les EFA doivent appartenir au même bâtiment.");
-    expect((await refused(importRows({ efaId: "entrepot", rows, split: quarter }))).message).toBe("Clé de répartition refusée : l'EFA choisie n'en fait pas partie.");
+  it("refuse une clé incomplète ou une EFA sans part : rien n'est écrit", async () => {
+    shares(70, 20);
+    expect(await refused(importRows({ efaId: "resto", rows, shared: true })))
+      .toEqual({ status: 422, message: "Répartition impossible : Les parts des EFA totalisent 90 % au lieu de 100 % : corrigez-les sur la page Bâtiment." });
+    shares(100, null);
+    expect((await refused(importRows({ efaId: "resto", rows, shared: true }))).status).toBe(422);
+    shares(60, 40);
+    expect((await refused(importRows({ efaId: "entrepot", rows, shared: true }))).message).toContain("Pas de compteur commun");
     expect(calls).toHaveLength(0);
   });
 
-  it("cloisonnement : le locataire ne peut pas écrire sur le restaurant par une clé (404)", async () => {
+  it("une clé envoyée par le navigateur est ignorée : seule la clé saisie avec les EFA compte", async () => {
+    await importRows({ efaId: "resto", rows, shared: true, split: [{ efaId: "resto", percent: "99" }, { efaId: "bureaux", percent: "1" }] });
+    expect(kwh("resto", 1)).toBe(2400);
+  });
+
+  it("cloisonnement : le locataire des bureaux ne peut pas écrire sur le restaurant par la répartition (404)", async () => {
     currentUser = { id: "locataire", role: "TENANT" };
-    expect(await refused(importRows({ efaId: "bureaux", rows, split: [{ efaId: "bureaux", percent: "25" }, { efaId: "resto", percent: "75" }] })))
-      .toEqual({ status: 404, message: "EFA introuvable." });
+    expect(await refused(importRows({ efaId: "bureaux", rows, shared: true }))).toEqual({ status: 404, message: "EFA introuvable." });
     expect(calls).toHaveLength(0);
   });
 });

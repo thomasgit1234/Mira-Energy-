@@ -17,6 +17,8 @@ export type SheetEfa = {
   entityType: string;
   siret: string | null;
   ownSurface: number | null;
+  /** Part de l'EFA dans le compteur commun du bâtiment (%, D33) ; null = pas de compteur commun. */
+  meterSharePercent: number | null;
   /** Somme des lignes de surface ; null = aucune ligne. */
   lineSum: number | null;
   /** Nombre d'années × énergies enregistrées : une EFA qui en a ne se supprime pas. */
@@ -71,7 +73,7 @@ export async function loadBuildingSheet(efaId?: string): Promise<BuildingSheet> 
   const site = await loadUserSite(efaId);
   const building = await db.building.findUniqueOrThrow({
     where: { id: site.buildingId },
-    include: { efAs: { orderBy: { id: "asc" }, select: { id: true, surfaceTotal: true, siret: true, occupants: { select: { email: true }, orderBy: { email: "asc" } }, _count: { select: { consumptions: true } } } } },
+    include: { efAs: { orderBy: { id: "asc" }, select: { id: true, surfaceTotal: true, siret: true, meterSharePercent: true, occupants: { select: { email: true }, orderBy: { email: "asc" } }, _count: { select: { consumptions: true } } } } },
   });
   const table = loadZoneTable();
   const details = new Map(building.efAs.map((e) => [e.id, e]));
@@ -90,7 +92,7 @@ export async function loadBuildingSheet(efaId?: string): Promise<BuildingSheet> 
     efas: site.efas.map((e) => {
       const d = details.get(e.id);
       return {
-        id: e.id, label: e.label, role: e.role, entityType: e.entityType, siret: d?.siret ?? null, ownSurface: d?.surfaceTotal ?? null,
+        id: e.id, label: e.label, role: e.role, entityType: e.entityType, siret: d?.siret ?? null, ownSurface: d?.surfaceTotal ?? null, meterSharePercent: d?.meterSharePercent ?? null,
         lineSum: e.lines.length === 0 ? null : e.lines.reduce((s, l) => s + l.surfaceM2, 0), consumptionCount: d?._count.consumptions ?? 0,
         occupants: site.user.canEditBuilding ? (d?.occupants ?? []).map((u) => u.email) : [],
       };

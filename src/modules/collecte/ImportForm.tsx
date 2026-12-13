@@ -8,8 +8,7 @@ import styles from "./Collecte.module.css";
 import { decodeCsvBytes, parseConsumptionCsv, validateImportRows, type RawRow } from "./csv-import";
 import { ENERGY_LABELS, MONTH_LABELS } from "./manual";
 import type { ImportResult } from "./repository";
-import type { SharePartText } from "./sharing-key";
-import { SharesReport, SharingKeyFields, sharingKeyState, type KeyEfa } from "./SharingKeyFields";
+import { SharesReport, SharingKeyFields, type KeyEfa } from "./SharingKeyFields";
 
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 const FIELDS: { key: keyof RawRow; label: string; width: string }[] = [
@@ -32,9 +31,8 @@ export function ImportForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
 
-  const [split, setSplit] = useState<SharePartText[] | null>(null); // compteur partagé (D33) : null = non
+  const [shared, setShared] = useState(false); // compteur commun (D33) : répartir selon la clé saisie avec les EFA
   const check = validateImportRows(rows);
-  const key = sharingKeyState(split);
   const fileKwh = check.batches.reduce((s, b) => s + b.months.reduce((t, m) => t + m.kwh, 0), 0);
 
   async function onFile(file: File | undefined) {
@@ -75,17 +73,13 @@ export function ImportForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
       setMessage({ kind: "error", text: "Corrigez d'abord les lignes en rouge." });
       return;
     }
-    if (!key.ok) {
-      setMessage({ kind: "error", text: "Corrigez d'abord la clé de répartition." });
-      return;
-    }
     setBusy(true);
     try {
       const res = await fetch("/api/collecte/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Jamais de « validated » : un import est toujours enregistré non validé (voir importRows).
-        body: JSON.stringify({ efaId, rows, split: key.split }),
+        body: JSON.stringify({ efaId, rows, shared }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
@@ -172,10 +166,10 @@ export function ImportForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
           </table>
           </div>
 
-          <SharingKeyFields efaId={efaId} efas={efas} split={split} onChange={(s) => { setSplit(s); setResult(null); setMessage(null); }} totalKwh={check.ok ? fileKwh : null} />
+          <SharingKeyFields efaId={efaId} efas={efas} shared={shared} onChange={(s) => { setShared(s); setResult(null); setMessage(null); }} totalKwh={check.ok ? fileKwh : null} />
 
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} disabled={busy || !check.ok || !key.ok} onClick={save} data-testid="save">
+            <button type="button" className={styles.primary} disabled={busy || !check.ok} onClick={save} data-testid="save">
               {busy ? "Patientez…" : "Importer"}
             </button>
           </div>

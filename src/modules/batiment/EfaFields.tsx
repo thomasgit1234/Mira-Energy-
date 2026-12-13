@@ -22,8 +22,8 @@ export function EfaFields({ id, value, issues, onChange }: Props) {
       {Object.entries(labels).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
     </select>
   );
-  const input = (f: "siret" | "surface", mode: "numeric" | "decimal") => (
-    <input id={`efa-${id}-${f}`} data-field={f} value={value[f]} className={bad(f)} inputMode={mode} autoComplete="off" onChange={(e) => onChange({ [f]: e.target.value })} />
+  const input = (f: "siret" | "surface" | "meterShare", mode: "numeric" | "decimal") => (
+    <input id={`efa-${id}-${f}`} data-field={f} value={value[f] ?? ""} className={bad(f)} inputMode={mode} autoComplete="off" onChange={(e) => onChange({ [f]: e.target.value })} />
   );
   return (
     <div className={styles.gridEven}>
@@ -31,6 +31,8 @@ export function EfaFields({ id, value, issues, onChange }: Props) {
       {field("entityType", "Type d'entité", select("entityType", ENTITY_LABELS))}
       {field("surface", "Surface propre de l'EFA (m²)", input("surface", "decimal"))}
       {field("siret", "SIRET (facultatif)", input("siret", "numeric"), "Repris dans l'export OPERAT.")}
+      {field("meterShare", "Part du compteur commun (%, facultatif)", input("meterShare", "decimal"),
+        "Si un compteur dessert plusieurs EFA : part de cette EFA (ex. 75 ou 3/4). Les parts des EFA doivent totaliser 100 %. Vide = pas de compteur commun.")}
     </div>
   );
 }

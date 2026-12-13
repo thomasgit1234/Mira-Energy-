@@ -5,8 +5,7 @@ import { useRef, useState } from "react";
 import styles from "./Collecte.module.css";
 import { checkAnnual, sumSites, type AnnualRow, type EnedisFile } from "./enedis-source";
 import type { ImportResult } from "./repository";
-import type { SharePartText } from "./sharing-key";
-import { SharesReport, SharingKeyFields, sharingKeyState, type KeyEfa } from "./SharingKeyFields";
+import { SharesReport, SharingKeyFields, type KeyEfa } from "./SharingKeyFields";
 
 type Row = { year: string; kwh: string; included: boolean; note: string };
 const toRows = (list: AnnualRow[]): Row[] => list.map((r) => ({ year: String(r.year), kwh: String(r.kwh).replace(".", ","), included: r.included, note: r.note }));
@@ -19,7 +18,7 @@ export function EnedisForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
   const [busy, setBusy] = useState<"read" | "save" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
-  const [split, setSplit] = useState<SharePartText[] | null>(null); // compteur partagé (D33) : null = non
+  const [shared, setShared] = useState(false); // compteur commun (D33) : répartir selon la clé saisie avec les EFA
 
   function choose(f: EnedisFile, lines: Set<number>) {
     setChosen(lines);
@@ -58,7 +57,6 @@ export function EnedisForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
 
   const kept = rows.filter((r) => r.included);
   const invalid = kept.filter((r) => !checkAnnual(r).ok).length;
-  const key = sharingKeyState(split);
   const keptKwh = invalid > 0 ? null : kept.reduce((s, r) => s + (checkAnnual(r) as { kwh: number }).kwh, 0);
 
   async function save() {
@@ -68,7 +66,7 @@ export function EnedisForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
       const res = await fetch("/api/collecte/enedis", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ efaId, years: kept.map(({ year, kwh }) => ({ year, kwh })), split: key.split }),
+        body: JSON.stringify({ efaId, years: kept.map(({ year, kwh }) => ({ year, kwh })), shared }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) return setError(data.error ?? "Enregistrement impossible.");
@@ -146,14 +144,14 @@ export function EnedisForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[
               </tbody>
             </table>
           </div>
-          <SharingKeyFields efaId={efaId} efas={efas} split={split} onChange={(s) => { setSplit(s); setResult(null); setError(null); }} totalKwh={keptKwh} />
+          <SharingKeyFields efaId={efaId} efas={efas} shared={shared} onChange={(s) => { setShared(s); setResult(null); setError(null); }} totalKwh={keptKwh} />
           <div className={styles.actions}>
-            <button type="button" className={styles.primary} data-testid="save-enedis" onClick={save} disabled={busy !== null || kept.length === 0 || invalid > 0 || !key.ok}>
+            <button type="button" className={styles.primary} data-testid="save-enedis" onClick={save} disabled={busy !== null || kept.length === 0 || invalid > 0}>
               {busy === "save" ? "Enregistrement…" : `Enregistrer ${kept.length} année(s) d'électricité`}
             </button>
           </div>
           <p className={styles.hintSmall}>
-            {invalid > 0 ? `${invalid} année(s) à corriger ou à décocher.` : !key.ok ? "Corrigez la clé de répartition." : "Les mois sont enregistrés non validés ; un mois déjà validé n'est jamais écrasé."}
+            {invalid > 0 ? `${invalid} année(s) à corriger ou à décocher.` : "Les mois sont enregistrés non validés ; un mois déjà validé n'est jamais écrasé."}
           </p>
         </>
       )}

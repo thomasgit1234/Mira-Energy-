@@ -7,11 +7,11 @@ import { CollecteError, loadCollecteContext, type CollecteContext } from "@/modu
 
 export const dynamic = "force-dynamic";
 
-/** EFA du bâtiment visibles par l'utilisateur, pour la clé de répartition d'un compteur partagé (D33). Vide si illisible. */
+/** EFA du bâtiment visibles par l'utilisateur, avec leur part du compteur commun (D33). Vide si illisible. */
 async function keyEfas(efaId?: string): Promise<KeyEfa[]> {
   try {
     const site = await loadUserSite(efaId);
-    return site.efas.map((e) => ({ id: e.id, label: e.label, surfaceM2: e.surfaceTotal }));
+    return site.efas.map((e) => ({ id: e.id, label: e.label, meterSharePercent: e.meterSharePercent }));
   } catch {
     return [];
   }

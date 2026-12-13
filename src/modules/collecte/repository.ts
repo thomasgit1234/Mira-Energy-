@@ -9,7 +9,7 @@ import { saveConsumption, type SaveConsumptionInput, type SkippedMonth } from "@
 import { MIN_YEAR, maxYear, type EnergyType } from "@/lib/domain";
 import { isEnergyType, validateManualEntry, type EntryIssue } from "./manual";
 import { MAX_IMPORT_ROWS, summarizeImport, toImportSaveInputs, validateImportRows, type ImportSummary } from "./csv-import";
-import { MAX_SHARE_PARTS, checkSharingKey, splitMonths, type SharePart } from "./sharing-key";
+import { buildingKey, splitMonths, type SharePart } from "@/lib/sharing-key";
 
 export class CollecteError extends Error {
   constructor(
@@ -154,8 +154,8 @@ export async function saveManualEntry(rawInput: unknown): Promise<SaveReport> {
   return { year, energyType: energyType as EnergyType, writtenMonths: saved.writtenMonths, skipped: saved.skipped };
 }
 
-/** Clé de répartition envoyée par le navigateur (optionnelle) : [{ efaId, percent }] en texte, recontrôlée ici. */
-export const sharingKeySchema = z.array(z.object({ efaId: z.string().min(1).max(100), percent: z.string().max(20) })).max(MAX_SHARE_PARTS).optional();
+/** « Répartir selon la clé du compteur commun » (D33) : un simple choix ; la clé elle-même est lue en base, jamais reçue du navigateur. */
+export const sharedMeterSchema = z.boolean().optional();
 
 export const importSchema = z.object({
   efaId: z.string().min(1),
@@ -163,7 +163,7 @@ export const importSchema = z.object({
     .array(z.object({ year: z.string().max(40), month: z.string().max(40), energy: z.string().max(40), kwh: z.string().max(40) }))
     .min(1)
     .max(MAX_IMPORT_ROWS),
-  split: sharingKeySchema, // compteur partagé (D33) : répartition des mêmes lignes sur plusieurs EFA
+  shared: sharedMeterSchema, // compteur commun (D33) : répartition des mêmes lignes sur les EFA de la clé
   // Pas de champ « validated » : un import n'est JAMAIS une validation. Si le client en envoie un,
   // zod l'ignore (clé inconnue retirée) et les mois sont écrits non validés.
 });
@@ -172,19 +172,22 @@ export const importSchema = z.object({
 export type ShareReport = { efaId: string; percent: number; writtenCount: number; skippedCount: number };
 export type ImportResult = { reports: SaveReport[]; summary: ImportSummary; shares?: ShareReport[] };
 
-
 /**
- * Clé de répartition d'un compteur partagé (D33) : contrôle pur, puis cloisonnement. L'EFA choisie doit en faire partie, et
- * toutes les EFA doivent être accessibles à l'utilisateur ET dans le même bâtiment (un compteur ne dessert qu'un bâtiment).
+ * Clé du compteur commun (D33), lue en base : parts saisies avec les EFA du bâtiment de l'EFA choisie. Refusée si elle est
+ * incomplète, si l'EFA choisie n'en fait pas partie, ou si l'utilisateur n'a pas accès à toutes ses EFA (cloisonnement D22 :
+ * un locataire n'écrit jamais sur l'EFA d'un autre).
  */
-async function resolveSharingKey(efaId: string, parts: { efaId: string; percent: string }[]): Promise<SharePart[]> {
-  const check = checkSharingKey(parts);
-  if (!check.ok) throw new CollecteError(422, `Clé de répartition refusée : ${check.issues.map((i) => i.message).join(" ")}`, check.issues);
-  if (!check.parts.some((p) => p.efaId === efaId)) throw new CollecteError(422, "Clé de répartition refusée : l'EFA choisie n'en fait pas partie.");
-  for (const p of check.parts) await assertEfaOwnedByCurrentUser(p.efaId);
-  const efas = await db.eFA.findMany({ where: { id: { in: check.parts.map((p) => p.efaId) } }, select: { buildingId: true } });
-  if (new Set(efas.map((e) => e.buildingId)).size !== 1) throw new CollecteError(422, "Clé de répartition refusée : toutes les EFA doivent appartenir au même bâtiment.");
-  return check.parts;
+async function resolveSharingKey(efaId: string): Promise<SharePart[]> {
+  const efa = await db.eFA.findUnique({
+    where: { id: efaId },
+    select: { building: { select: { efAs: { orderBy: { id: "asc" }, select: { id: true, meterSharePercent: true } } } } },
+  });
+  if (!efa) throw new CollecteError(404, "EFA introuvable.");
+  const key = buildingKey(efa.building.efAs);
+  if (!key.ok) throw new CollecteError(422, `Répartition impossible : ${key.message}`);
+  if (!key.parts.some((p) => p.efaId === efaId)) throw new CollecteError(422, "Répartition impossible : l'EFA choisie n'a pas de part dans le compteur commun.");
+  for (const p of key.parts) await assertEfaOwnedByCurrentUser(p.efaId);
+  return key.parts;
 }
 
 /**
@@ -215,10 +218,9 @@ async function writeBatches(inputs: SaveConsumptionInput[], key: SharePart[] | n
   return result;
 }
 
-/** Saisie de la clé, puis écriture (CSV, export Enedis). */
-export async function saveWithSharingKey(efaId: string, split: { efaId: string; percent: string }[] | undefined, inputs: SaveConsumptionInput[]): Promise<ImportResult> {
-  const key = split && split.length > 0 ? await resolveSharingKey(efaId, split) : null;
-  return writeBatches(inputs, key);
+/** Écriture d'un import (CSV, export Enedis) : sur l'EFA choisie, ou répartie selon la clé du compteur commun si `shared`. */
+export async function saveWithSharingKey(efaId: string, shared: boolean | undefined, inputs: SaveConsumptionInput[]): Promise<ImportResult> {
+  return writeBatches(inputs, shared ? await resolveSharingKey(efaId) : null);
 }
 
 /**
@@ -230,7 +232,7 @@ export async function saveWithSharingKey(efaId: string, split: { efaId: string; 
 export async function importRows(rawInput: unknown): Promise<ImportResult> {
   const parsed = importSchema.safeParse(rawInput);
   if (!parsed.success) throw new CollecteError(400, "Requête invalide.");
-  const { efaId, rows, split } = parsed.data;
+  const { efaId, rows, shared } = parsed.data;
 
   await assertEfaOwnedByCurrentUser(efaId);
 
@@ -240,5 +242,5 @@ export async function importRows(rawInput: unknown): Promise<ImportResult> {
     throw new CollecteError(422, `Import refusé : ${check.errorCount} ligne(s) en erreur.`, issues);
   }
 
-  return saveWithSharingKey(efaId, split, toImportSaveInputs(efaId, check.batches));
+  return saveWithSharingKey(efaId, shared, toImportSaveInputs(efaId, check.batches));
 }

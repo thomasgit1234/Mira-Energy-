@@ -24,7 +24,7 @@ export class EfaSaveError extends BatimentError {
   }
 }
 
-const efaFields = { entityType: z.string().max(40), role: z.string().max(40), siret: z.string().max(40), surface: z.union([z.string().max(40), z.number()]) };
+const efaFields = { entityType: z.string().max(40), role: z.string().max(40), siret: z.string().max(40), surface: z.union([z.string().max(40), z.number()]), meterShare: z.string().max(20).optional() };
 const createSchema = z.object({ efaId: z.string().min(1), ...efaFields });
 const updateSchema = z.object({ id: z.string().min(1), ...efaFields });
 const idSchema = z.object({ id: z.string().min(1) });

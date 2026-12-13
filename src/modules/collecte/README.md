@@ -64,6 +64,6 @@ Recette : `docs/RECETTE-GAZ-ELEC-SUPPRESSION.md`. Jeux internes : `data/prive/fa
 - Pour changer le schéma de base : PR séparée, label `schema` (voir docs/CONVENTIONS.md).
 - Fonctions de calcul = fonctions pures + tests `*.test.ts` à côté.
 
-## Compteur partagé : clé de répartition (D33)
+## Compteur commun : clé de répartition (D33)
 
-Sur `/collecte/import` (CSV) et `/collecte/enedis` (export Excel), la case « Compteur partagé » apparaît quand l'utilisateur voit au moins deux EFA du bâtiment. Le fichier est importé une seule fois ; chaque mois est réparti selon la clé (ex. `75` / `25` ou `3/4` / `1/4`, proposition au prorata des surfaces), puis écrit sur chaque EFA par `saveConsumption`, non validé. Règles pures : `sharing-key.ts` ; contrôles serveur (même bâtiment, cloisonnement, EFA choisie incluse) : `repository.ts` (`saveWithSharingKey`) ; preuves : `sharing-key.test.ts`, `sharing-key-import.test.ts`.
+La part de chaque EFA dans le compteur commun se saisit avec l'EFA, sur la page Bâtiment (« Part du compteur commun », ex. `75`, `70,59` ou `3/4` ; vide = pas de compteur commun). Sur `/collecte/import` (CSV) et `/collecte/enedis` (export Excel), l'encadré « Compteur commun » montre cette clé et propose de répartir le fichier : il est importé une seule fois, chaque mois est réparti, puis écrit sur chaque EFA par `saveConsumption`, non validé. Le serveur relit la clé en base (`resolveSharingKey`, `repository.ts`). Règles pures : `src/lib/sharing-key.ts` ; preuves : `src/lib/sharing-key.test.ts`, `sharing-key-import.test.ts`.

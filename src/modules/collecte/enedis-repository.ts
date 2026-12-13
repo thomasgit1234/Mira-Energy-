@@ -3,7 +3,7 @@
 // Écriture par saveConsumption : source ENEDIS_EXPORT, TOUJOURS non validé, un mois validé n'est jamais écrasé.
 import { z } from "zod";
 import { checkAnnual, parseEnedisRows, spreadYear, type EnedisFile } from "./enedis-source";
-import { CollecteError, assertEfaOwnedByCurrentUser, loadCollecteContext, saveWithSharingKey, sharingKeySchema, type ImportResult } from "./repository";
+import { CollecteError, assertEfaOwnedByCurrentUser, loadCollecteContext, saveWithSharingKey, sharedMeterSchema, type ImportResult } from "./repository";
 import { XlsxReadError, readXlsxRows } from "./xlsx-reader";
 
 export const MAX_XLSX_BYTES = 5 * 1024 * 1024;
@@ -27,7 +27,7 @@ const cell = z.string().max(40);
 export const saveEnedisSchema = z.object({
   efaId: z.string().min(1),
   years: z.array(z.object({ year: cell, kwh: cell })).min(1).max(50),
-  split: sharingKeySchema, // compteur partagé entre plusieurs EFA (D33)
+  shared: sharedMeterSchema, // compteur commun à plusieurs EFA (D33) : clé lue en base
 });
 
 /** Années relues → 12 mois au prorata des jours. Le serveur recontrôle et refait la répartition. */
@@ -43,7 +43,7 @@ export async function saveEnedis(rawInput: unknown): Promise<ImportResult> {
   if (new Set(years.map((y) => y.year)).size !== years.length) throw new CollecteError(422, "Enregistrement refusé : une année apparaît deux fois.");
 
   // Le compteur est réparti mois par mois si une clé est fournie ; annualKwh reste le total du compteur.
-  return saveWithSharingKey(parsed.data.efaId, parsed.data.split, years.map(({ year, kwh }) => ({
+  return saveWithSharingKey(parsed.data.efaId, parsed.data.shared, years.map(({ year, kwh }) => ({
     efaId: parsed.data.efaId, year, energyType: "ELECTRICITY" as const, source: "ENEDIS_EXPORT" as const, months: spreadYear(year, kwh), validated: false,
     rawData: { spread: "ANNUAL", annualKwh: kwh }, // profil mensuel forfaitaire : affiché sur /collecte
   })));
