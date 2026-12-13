@@ -13,7 +13,12 @@ const fields = (o: Partial<EfaInput>, ctx = {}) => {
 describe("contrôle d'une EFA", () => {
   it("acceptée, données nettoyées", () => {
     expect(validateEfaInput({ ...OK, siret: "123 456 782 00010", surface: "499,5" }, CTX))
-      .toEqual({ ok: true, data: { entityType: "SCI", role: "LANDLORD", siret: "12345678200010", surfaceTotal: 499.5 }, warnings: [] });
+      .toEqual({ ok: true, data: { entityType: "SCI", role: "LANDLORD", siret: "12345678200010", surfaceTotal: 499.5, meterSharePercent: null }, warnings: [] });
+  });
+  it("part du compteur commun (D33) : facultative, en % ou en fraction, dans ]0 ; 100]", () => {
+    const share = (meterShare: string) => validateEfaInput({ ...OK, meterShare }, CTX);
+    expect([share(""), share("75"), share("3/4"), share("70,59")].map((r) => r.ok && r.data.meterSharePercent)).toEqual([null, 75, 75, 70.59]);
+    expect([fields({ meterShare: "0" }), fields({ meterShare: "150" }), fields({ meterShare: "beaucoup" })]).toEqual([["meterShare"], ["meterShare"], ["meterShare"]]);
   });
   it("valeurs hors vocabulaire, SIRET et surface illisibles", () => {
     expect(fields({ entityType: "X", role: "toString", siret: "12", surface: "abc" })).toEqual(["entityType", "role", "siret", "surface"]);

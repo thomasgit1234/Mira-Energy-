@@ -63,3 +63,7 @@ Recette : `docs/RECETTE-GAZ-ELEC-SUPPRESSION.md`. Jeux internes : `data/prive/fa
 - Le code métier vit dans `src/modules/collecte/` ; ne modifiez pas les autres modules sans PR dédiée.
 - Pour changer le schéma de base : PR séparée, label `schema` (voir docs/CONVENTIONS.md).
 - Fonctions de calcul = fonctions pures + tests `*.test.ts` à côté.
+
+## Compteur commun : clé de répartition (D33)
+
+La part de chaque EFA dans le compteur commun se saisit avec l'EFA, sur la page Bâtiment (« Part du compteur commun », ex. `75`, `70,59` ou `3/4` ; vide = pas de compteur commun). Sur `/collecte/import` (CSV) et `/collecte/enedis` (export Excel), l'encadré « Compteur commun » montre cette clé et propose de répartir le fichier : il est importé une seule fois, chaque mois est réparti, puis écrit sur chaque EFA par `saveConsumption`, non validé. Le serveur relit la clé en base (`resolveSharingKey`, `repository.ts`). Règles pures : `src/lib/sharing-key.ts` ; preuves : `src/lib/sharing-key.test.ts`, `sharing-key-import.test.ts`.

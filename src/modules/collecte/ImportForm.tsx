@@ -8,6 +8,7 @@ import styles from "./Collecte.module.css";
 import { decodeCsvBytes, parseConsumptionCsv, validateImportRows, type RawRow } from "./csv-import";
 import { ENERGY_LABELS, MONTH_LABELS } from "./manual";
 import type { ImportResult } from "./repository";
+import { SharesReport, SharingKeyFields, type KeyEfa } from "./SharingKeyFields";
 
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 const FIELDS: { key: keyof RawRow; label: string; width: string }[] = [
@@ -21,7 +22,7 @@ function monthList(months: number[]): string {
   return months.map((m) => MONTH_LABELS[m - 1].toLowerCase()).join(", ");
 }
 
-export function ImportForm({ efaId }: { efaId: string }) {
+export function ImportForm({ efaId, efas = [] }: { efaId: string; efas?: KeyEfa[] }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
   const [rows, setRows] = useState<RawRow[]>([]);
@@ -30,7 +31,9 @@ export function ImportForm({ efaId }: { efaId: string }) {
   const [message, setMessage] = useState<{ kind: "ok" | "error"; text: string } | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
 
+  const [shared, setShared] = useState(false); // compteur commun (D33) : répartir selon la clé saisie avec les EFA
   const check = validateImportRows(rows);
+  const fileKwh = check.batches.reduce((s, b) => s + b.months.reduce((t, m) => t + m.kwh, 0), 0);
 
   async function onFile(file: File | undefined) {
     setMessage(null);
@@ -76,14 +79,14 @@ export function ImportForm({ efaId }: { efaId: string }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Jamais de « validated » : un import est toujours enregistré non validé (voir importRows).
-        body: JSON.stringify({ efaId, rows }),
+        body: JSON.stringify({ efaId, rows, shared }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setMessage({ kind: "error", text: data.error ?? "Import impossible." });
         return;
       }
-      setResult({ reports: data.reports, summary: data.summary });
+      setResult({ reports: data.reports, summary: data.summary, shares: data.shares });
     } catch {
       setMessage({ kind: "error", text: "Le serveur ne répond pas. Vérifiez que `npm run dev` tourne." });
     } finally {
@@ -163,6 +166,8 @@ export function ImportForm({ efaId }: { efaId: string }) {
           </table>
           </div>
 
+          <SharingKeyFields efaId={efaId} efas={efas} shared={shared} onChange={(s) => { setShared(s); setResult(null); setMessage(null); }} totalKwh={check.ok ? fileKwh : null} />
+
           <div className={styles.actions}>
             <button type="button" className={styles.primary} disabled={busy || !check.ok} onClick={save} data-testid="save">
               {busy ? "Patientez…" : "Importer"}
@@ -181,6 +186,7 @@ export function ImportForm({ efaId }: { efaId: string }) {
       {result && (
         <div className={`${styles.report} ${result.summary.skippedCount > 0 ? styles.reportWarn : ""}`} role="status" data-testid="report">
           <p className={styles.msgOk}>Import terminé.</p>
+          <SharesReport shares={result.shares} efas={efas} />
           <p data-testid="written-count">
             <strong>{result.summary.writtenCount}</strong> mois enregistré{result.summary.writtenCount > 1 ? "s" : ""} (non validé{result.summary.writtenCount > 1 ? "s" : ""}).
           </p>
@@ -191,10 +197,12 @@ export function ImportForm({ efaId }: { efaId: string }) {
           {result.summary.skippedCount > 0 && (
             <ul data-testid="skipped-list">
               {result.reports
-                .map((r) => ({ r, months: result.summary.skipped.filter((s) => s.year === r.year && s.energyType === r.energyType).map((s) => s.month) }))
+                .map((r) => ({ r, months: r.skipped.filter((s) => s.reason === "ALREADY_VALIDATED").map((s) => s.month) }))
                 .filter(({ months }) => months.length > 0)
                 .map(({ r, months }) => (
-                  <li key={`${r.year}-${r.energyType}`}>{r.year} · {ENERGY_LABELS[r.energyType].toLowerCase()} : {monthList(months)}</li>
+                  <li key={`${r.efaId ?? ""}-${r.year}-${r.energyType}`}>
+                    {r.efaId ? `${efas.find((e) => e.id === r.efaId)?.label ?? r.efaId} · ` : ""}{r.year} · {ENERGY_LABELS[r.energyType].toLowerCase()} : {monthList(months)}
+                  </li>
                 ))}
             </ul>
           )}

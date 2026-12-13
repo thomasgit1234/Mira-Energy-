@@ -31,6 +31,8 @@ export type SiteEfa = {
   /** Surface de l'EFA, repli sur celle du bâtiment (D14). */
   surfaceTotal: number;
   lines: { categoryCode: string; subCategoryCode: string; surfaceM2: number }[];
+  /** Part de l'EFA dans le compteur commun du bâtiment (%, D33) ; null = pas de compteur commun. */
+  meterSharePercent: number | null;
 };
 
 export type UserSite = {
@@ -76,7 +78,7 @@ export async function loadUserSite(efaId?: string): Promise<UserSite> {
     efas: building.efAs.filter((e) => visible.includes(e.id)).map((e) => {
       const surfaceTotal = e.surfaceTotal ?? building.surfaceTotal;
       const lines = e.surfaces.map((s) => ({ categoryCode: s.categoryCode, subCategoryCode: s.subCategoryCode, surfaceM2: s.surfaceM2 }));
-      return { id: e.id, entityType: e.entityType, role: e.role, label: efaLabel({ role: e.role, surfaceTotal, lines }, categoryLabels), surfaceTotal, lines };
+      return { id: e.id, entityType: e.entityType, role: e.role, label: efaLabel({ role: e.role, surfaceTotal, lines }, categoryLabels), surfaceTotal, lines, meterSharePercent: e.meterSharePercent };
     }),
   };
 }

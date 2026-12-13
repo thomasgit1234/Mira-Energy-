@@ -7,12 +7,13 @@ import { useState } from "react";
 import { EfaFields } from "./EfaFields";
 import styles from "./BuildingForm.module.css";
 import type { BuildingSheet, SheetEfa } from "./building";
+import { buildingKey } from "@/lib/sharing-key";
 import { EFA_ROLE_LABELS, ENTITY_LABELS, deletionProblem, validateEfaInput, type EfaInput, type EfaIssue } from "./efa-form";
 
 const m2 = (v: number) => `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(v)} m²`;
 const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 });
 const labelOf = (labels: Record<string, string>, code: string) => labels[code] ?? code;
-const EMPTY: EfaInput = { entityType: "", role: "", siret: "", surface: "" };
+const EMPTY: EfaInput = { entityType: "", role: "", siret: "", surface: "", meterShare: "" };
 /** Le sélecteur mémorise l'EFA, puis ouvre la page. */
 const openWith = (id: string, page: string) => `/api/efa?id=${encodeURIComponent(id)}&back=${encodeURIComponent(page)}`;
 
@@ -33,10 +34,14 @@ export function EfaManager({ sheet }: { sheet: BuildingSheet }) {
   const [created, setCreated] = useState<string | null>(null);
   const used = sheet.efas.reduce((s, e) => s + (e.ownSurface ?? 0), 0);
   const free = Math.max(0, sheet.surfaceTotal - used);
+  const key = buildingKey(sheet.efas.map((e) => ({ id: e.id, meterSharePercent: e.meterSharePercent })));
 
   return (
     <div data-testid="efa-manager">
       {sheet.canEdit && <p className={styles.hint} data-testid="free-surface">Surface attribuée : {m2(used)} sur {m2(sheet.surfaceTotal)} ; il reste {m2(free)}.</p>}
+      {sheet.canEdit && key.parts.length > 0 && (
+        <p className={key.ok ? styles.hint : styles.msgErr} data-testid="meter-key" role={key.ok ? undefined : "alert"}>{key.message}</p>
+      )}
       <ul className={styles.efas}>
         {sheet.efas.map((e) => (
           <EfaItem key={e.id} efa={e} sheet={sheet} editing={open === e.id} onEdit={(on) => setOpen(on ? e.id : null)} />
@@ -70,6 +75,7 @@ function EfaItem({ efa: e, sheet, editing, onEdit }: { efa: SheetEfa; sheet: Bui
         <span className={styles.hint} style={{ display: "block" }}>
           {labelOf(ENTITY_LABELS, e.entityType)} · {labelOf(EFA_ROLE_LABELS, e.role)} · SIRET {e.siret ?? "non renseigné"} · surface propre{" "}
           {e.ownSurface === null ? "non renseignée (surface du bâtiment)" : m2(e.ownSurface)}
+          {e.meterSharePercent !== null && <> · compteur commun : {nf.format(e.meterSharePercent)} %</>}
         </span>
       </span>
       <span>
@@ -79,7 +85,8 @@ function EfaItem({ efa: e, sheet, editing, onEdit }: { efa: SheetEfa; sheet: Bui
       {editing && (
         <div className={styles.full}>
           <EfaEditor title="Modifier l'EFA" efa={e} sheet={sheet} onClose={() => onEdit(false)}
-            initial={{ entityType: e.entityType, role: e.role, siret: e.siret ?? "", surface: e.ownSurface === null ? "" : nf.format(e.ownSurface) }} />
+            initial={{ entityType: e.entityType, role: e.role, siret: e.siret ?? "", surface: e.ownSurface === null ? "" : nf.format(e.ownSurface),
+              meterShare: e.meterSharePercent === null ? "" : nf.format(e.meterSharePercent) }} />
           <Occupants efa={e} />
           <DeleteEfa efa={e} last={sheet.efas.length === 1} />
         </div>

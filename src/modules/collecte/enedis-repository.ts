@@ -2,10 +2,8 @@
 // Le fichier n'est pas conservé ; PRM, raison sociale et adresse ne sont pas enregistrés en base.
 // Écriture par saveConsumption : source ENEDIS_EXPORT, TOUJOURS non validé, un mois validé n'est jamais écrasé.
 import { z } from "zod";
-import { saveConsumption } from "@/lib/consumption-writer";
-import { summarizeImport } from "./csv-import";
 import { checkAnnual, parseEnedisRows, spreadYear, type EnedisFile } from "./enedis-source";
-import { CollecteError, assertEfaOwnedByCurrentUser, loadCollecteContext, type ImportResult, type SaveReport } from "./repository";
+import { CollecteError, assertEfaOwnedByCurrentUser, loadCollecteContext, saveWithSharingKey, sharedMeterSchema, type ImportResult } from "./repository";
 import { XlsxReadError, readXlsxRows } from "./xlsx-reader";
 
 export const MAX_XLSX_BYTES = 5 * 1024 * 1024;
@@ -26,7 +24,11 @@ export async function extractEnedis(file: File | null): Promise<EnedisFile> {
 }
 
 const cell = z.string().max(40);
-export const saveEnedisSchema = z.object({ efaId: z.string().min(1), years: z.array(z.object({ year: cell, kwh: cell })).min(1).max(50) });
+export const saveEnedisSchema = z.object({
+  efaId: z.string().min(1),
+  years: z.array(z.object({ year: cell, kwh: cell })).min(1).max(50),
+  shared: sharedMeterSchema, // compteur commun à plusieurs EFA (D33) : clé lue en base
+});
 
 /** Années relues → 12 mois au prorata des jours. Le serveur recontrôle et refait la répartition. */
 export async function saveEnedis(rawInput: unknown): Promise<ImportResult> {
@@ -40,13 +42,9 @@ export async function saveEnedis(rawInput: unknown): Promise<ImportResult> {
   const years = checks.flatMap((c) => (c.ok ? [c] : []));
   if (new Set(years.map((y) => y.year)).size !== years.length) throw new CollecteError(422, "Enregistrement refusé : une année apparaît deux fois.");
 
-  const reports: SaveReport[] = [];
-  for (const { year, kwh } of years) {
-    const saved = await saveConsumption({
-      efaId: parsed.data.efaId, year, energyType: "ELECTRICITY", source: "ENEDIS_EXPORT", months: spreadYear(year, kwh), validated: false,
-      rawData: { spread: "ANNUAL", annualKwh: kwh }, // profil mensuel forfaitaire : affiché sur /collecte
-    });
-    reports.push({ year, energyType: "ELECTRICITY", writtenMonths: saved.writtenMonths, skipped: saved.skipped });
-  }
-  return { reports, summary: summarizeImport(reports) };
+  // Le compteur est réparti mois par mois si une clé est fournie ; annualKwh reste le total du compteur.
+  return saveWithSharingKey(parsed.data.efaId, parsed.data.shared, years.map(({ year, kwh }) => ({
+    efaId: parsed.data.efaId, year, energyType: "ELECTRICITY" as const, source: "ENEDIS_EXPORT" as const, months: spreadYear(year, kwh), validated: false,
+    rawData: { spread: "ANNUAL", annualKwh: kwh }, // profil mensuel forfaitaire : affiché sur /collecte
+  })));
 }

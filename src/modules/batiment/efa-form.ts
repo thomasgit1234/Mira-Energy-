@@ -5,9 +5,11 @@
 // - type d'entité et rôle : valeurs de src/lib/domain.ts ; SIRET facultatif (14 chiffres ; clé de contrôle fausse = avertissement) ;
 // - surface propre obligatoire ; la somme des surfaces des EFA ne dépasse pas celle du bâtiment ;
 // - une autre EFA sans surface propre compte pour tout le bâtiment (D14) : il faut la renseigner avant d'en ajouter une ;
-// - si la surface ne correspond plus aux lignes de surface, un AVERTISSEMENT le dit (le Cabs devient non calculable).
+// - si la surface ne correspond plus aux lignes de surface, un AVERTISSEMENT le dit (le Cabs devient non calculable) ;
+// - part du compteur commun (D33) facultative : vide = l'EFA ne partage pas de compteur ; sinon un % dans ]0 ; 100].
 import { ENTITY_TYPES, EFA_ROLES, type EfaRole, type EntityType } from "@/lib/domain";
 import { hasValidKey } from "@/lib/siret";
+import { checkMeterShare } from "@/lib/sharing-key";
 import { parseSurface } from "./building-form";
 
 export const ENTITY_LABELS: Record<EntityType, string> = {
@@ -17,8 +19,9 @@ export const EFA_ROLE_LABELS: Record<EfaRole, string> = {
   OWNER_OCCUPIER: "Propriétaire occupant", LANDLORD: "Bailleur (propriétaire non occupant)", TENANT: "Locataire (preneur à bail)",
 };
 
-export type EfaInput = { entityType: string; role: string; siret: string; surface: string | number };
-export type EfaData = { entityType: EntityType; role: EfaRole; siret: string | null; surfaceTotal: number };
+/** meterShare : part de l'EFA dans le compteur commun du bâtiment (%, D33) ; vide ou absent = pas de compteur commun. */
+export type EfaInput = { entityType: string; role: string; siret: string; surface: string | number; meterShare?: string };
+export type EfaData = { entityType: EntityType; role: EfaRole; siret: string | null; surfaceTotal: number; meterSharePercent: number | null };
 export type EfaField = keyof EfaInput;
 export type EfaIssue = { field: EfaField; message: string };
 export type EfaCheck = { ok: true; data: EfaData; warnings: string[] } | { ok: false; issues: EfaIssue[]; warnings: string[] };
@@ -56,8 +59,14 @@ export function validateEfaInput(input: EfaInput, ctx: EfaContext): EfaCheck {
       warnings.push(`Les surfaces par activité totalisent ${m2(ctx.lineSum)} : à mettre à jour dans « Surfaces », sinon le Cabs n'est pas calculable.`);
     }
   }
-  if (issues.length > 0) return { ok: false, issues, warnings };
-  return { ok: true, data: { entityType: input.entityType as EntityType, role: input.role as EfaRole, siret: siret === "" ? null : siret, surfaceTotal: surface }, warnings };
+  const share = checkMeterShare(input.meterShare);
+  if (!share.ok) issues.push({ field: "meterShare", message: share.message });
+  if (issues.length > 0 || !share.ok) return { ok: false, issues, warnings };
+  return {
+    ok: true,
+    data: { entityType: input.entityType as EntityType, role: input.role as EfaRole, siret: siret === "" ? null : siret, surfaceTotal: surface, meterSharePercent: share.percent },
+    warnings,
+  };
 }
 
 // Identifiants -----------------------------------------------------------------------------------------------------

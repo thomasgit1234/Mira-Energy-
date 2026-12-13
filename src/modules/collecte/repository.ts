@@ -5,10 +5,11 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { resolveUserEfaId, userCanAccessEfa } from "@/modules/batiment";
-import { saveConsumption, type SkippedMonth } from "@/lib/consumption-writer";
+import { saveConsumption, type SaveConsumptionInput, type SkippedMonth } from "@/lib/consumption-writer";
 import { MIN_YEAR, maxYear, type EnergyType } from "@/lib/domain";
 import { isEnergyType, validateManualEntry, type EntryIssue } from "./manual";
 import { MAX_IMPORT_ROWS, summarizeImport, toImportSaveInputs, validateImportRows, type ImportSummary } from "./csv-import";
+import { buildingKey, splitMonths, type SharePart } from "@/lib/sharing-key";
 
 export class CollecteError extends Error {
   constructor(
@@ -52,6 +53,8 @@ export type YearState = {
 };
 
 export type SaveReport = {
+  /** EFA écrite (renseignée quand un compteur partagé est réparti sur plusieurs EFA). */
+  efaId?: string;
   year: number;
   energyType: EnergyType;
   writtenMonths: number[];
@@ -151,17 +154,74 @@ export async function saveManualEntry(rawInput: unknown): Promise<SaveReport> {
   return { year, energyType: energyType as EnergyType, writtenMonths: saved.writtenMonths, skipped: saved.skipped };
 }
 
+/** « Répartir selon la clé du compteur commun » (D33) : un simple choix ; la clé elle-même est lue en base, jamais reçue du navigateur. */
+export const sharedMeterSchema = z.boolean().optional();
+
 export const importSchema = z.object({
   efaId: z.string().min(1),
   rows: z
     .array(z.object({ year: z.string().max(40), month: z.string().max(40), energy: z.string().max(40), kwh: z.string().max(40) }))
     .min(1)
     .max(MAX_IMPORT_ROWS),
+  shared: sharedMeterSchema, // compteur commun (D33) : répartition des mêmes lignes sur les EFA de la clé
   // Pas de champ « validated » : un import n'est JAMAIS une validation. Si le client en envoie un,
   // zod l'ignore (clé inconnue retirée) et les mois sont écrits non validés.
 });
 
-export type ImportResult = { reports: SaveReport[]; summary: ImportSummary };
+/** Part d'une EFA après répartition d'un compteur partagé (D33). */
+export type ShareReport = { efaId: string; percent: number; writtenCount: number; skippedCount: number };
+export type ImportResult = { reports: SaveReport[]; summary: ImportSummary; shares?: ShareReport[] };
+
+/**
+ * Clé du compteur commun (D33), lue en base : parts saisies avec les EFA du bâtiment de l'EFA choisie. Refusée si elle est
+ * incomplète, si l'EFA choisie n'en fait pas partie, ou si l'utilisateur n'a pas accès à toutes ses EFA (cloisonnement D22 :
+ * un locataire n'écrit jamais sur l'EFA d'un autre).
+ */
+async function resolveSharingKey(efaId: string): Promise<SharePart[]> {
+  const efa = await db.eFA.findUnique({
+    where: { id: efaId },
+    select: { building: { select: { efAs: { orderBy: { id: "asc" }, select: { id: true, meterSharePercent: true } } } } },
+  });
+  if (!efa) throw new CollecteError(404, "EFA introuvable.");
+  const key = buildingKey(efa.building.efAs);
+  if (!key.ok) throw new CollecteError(422, `Répartition impossible : ${key.message}`);
+  if (!key.parts.some((p) => p.efaId === efaId)) throw new CollecteError(422, "Répartition impossible : l'EFA choisie n'a pas de part dans le compteur commun.");
+  for (const p of key.parts) await assertEfaOwnedByCurrentUser(p.efaId);
+  return key.parts;
+}
+
+/**
+ * Écrit les lots, sur l'EFA choisie, ou répartis selon la clé sur chaque EFA de la clé. Toujours par saveConsumption :
+ * un mois validé d'une EFA n'est jamais écrasé. La clé est gardée dans Consumption.data (sharedMeter) pour la traçabilité.
+ */
+async function writeBatches(inputs: SaveConsumptionInput[], key: SharePart[] | null): Promise<ImportResult> {
+  const reports: SaveReport[] = [];
+  for (const input of inputs) {
+    const targets = key
+      ? splitMonths(input.months, key).map((t) => ({
+        ...input, efaId: t.efaId, months: t.months,
+        rawData: { ...((input.rawData as object | undefined) ?? {}), sharedMeter: { percent: t.percent, key: key.map((k) => ({ efaId: k.efaId, percent: k.percent })) } },
+      }))
+      : [input];
+    for (const t of targets) {
+      const saved = await saveConsumption(t);
+      reports.push({ ...(key ? { efaId: t.efaId } : {}), year: t.year, energyType: t.energyType as EnergyType, writtenMonths: saved.writtenMonths, skipped: saved.skipped });
+    }
+  }
+  const result: ImportResult = { reports, summary: summarizeImport(reports) };
+  if (key) {
+    result.shares = key.map((k) => {
+      const mine = summarizeImport(reports.filter((r) => r.efaId === k.efaId));
+      return { efaId: k.efaId, percent: k.percent, writtenCount: mine.writtenCount, skippedCount: mine.skippedCount };
+    });
+  }
+  return result;
+}
+
+/** Écriture d'un import (CSV, export Enedis) : sur l'EFA choisie, ou répartie selon la clé du compteur commun si `shared`. */
+export async function saveWithSharingKey(efaId: string, shared: boolean | undefined, inputs: SaveConsumptionInput[]): Promise<ImportResult> {
+  return writeBatches(inputs, shared ? await resolveSharingKey(efaId) : null);
+}
 
 /**
  * Import de fichier (mode 1, tâche 2.1) : les lignes relues et corrigées par l'utilisateur sont
@@ -172,7 +232,7 @@ export type ImportResult = { reports: SaveReport[]; summary: ImportSummary };
 export async function importRows(rawInput: unknown): Promise<ImportResult> {
   const parsed = importSchema.safeParse(rawInput);
   if (!parsed.success) throw new CollecteError(400, "Requête invalide.");
-  const { efaId, rows } = parsed.data;
+  const { efaId, rows, shared } = parsed.data;
 
   await assertEfaOwnedByCurrentUser(efaId);
 
@@ -182,10 +242,5 @@ export async function importRows(rawInput: unknown): Promise<ImportResult> {
     throw new CollecteError(422, `Import refusé : ${check.errorCount} ligne(s) en erreur.`, issues);
   }
 
-  const reports: SaveReport[] = [];
-  for (const input of toImportSaveInputs(efaId, check.batches)) {
-    const saved = await saveConsumption(input);
-    reports.push({ year: input.year, energyType: input.energyType, writtenMonths: saved.writtenMonths, skipped: saved.skipped });
-  }
-  return { reports, summary: summarizeImport(reports) };
+  return saveWithSharingKey(efaId, shared, toImportSaveInputs(efaId, check.batches));
 }
