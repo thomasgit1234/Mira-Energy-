@@ -2,8 +2,9 @@
 //   GET /api/batiment[?efa=<id>]  → fiche du bâtiment de l'EFA choisie (adresse, ID-RNB, surface, zone déduite, EFA)
 //   PUT /api/batiment             → { efaId?, address, postcode, city, rnbId, surfaceTotal, stationCode? } ; 422 avec `issues` si refusé
 //   POST /api/batiment            → { building, efa } : nouveau bâtiment et sa première EFA (D27) ; renvoie { efaId }
+//   DELETE /api/batiment          → { buildingId, confirm: "SUPPRIMER" } : supprime le bâtiment ENTIER (D34), propriétaire seulement
 import { NextResponse } from "next/server";
-import { BatimentError, BuildingSaveError, EFA_COOKIE, EfaSaveError, createBuilding, efaParam, loadBuildingSheet, saveBuilding } from "@/modules/batiment";
+import { BatimentError, BuildingSaveError, EFA_COOKIE, EfaSaveError, createBuilding, deleteBuilding, efaParam, loadBuildingSheet, saveBuilding } from "@/modules/batiment";
 
 export const dynamic = "force-dynamic";
 
@@ -39,6 +40,17 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     return NextResponse.json({ ok: true, sheet: await saveBuilding(await request.json().catch(() => null)) });
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function DELETE(request: Request) {
+  try {
+    const result = await deleteBuilding(await request.json().catch(() => null));
+    const response = NextResponse.json({ ok: true, ...result });
+    response.cookies.delete(EFA_COOKIE); // l'EFA mémorisée appartenait peut-être au bâtiment supprimé
+    return response;
   } catch (e) {
     return fail(e);
   }

@@ -1,6 +1,7 @@
 import { BatimentError, SUBJECT_SOURCE, efaParam, formatRnbId, loadBuildingSheet, loadNewBuildingContext, subjection, type BuildingSheet, type NewBuildingContext } from "@/modules/batiment";
 import { BuildingForm } from "@/modules/batiment/BuildingForm";
 import { EfaManager } from "@/modules/batiment/EfaManager";
+import { DeleteBuilding } from "@/modules/batiment/DeleteBuilding";
 import { NewBuildingForm } from "@/modules/batiment/NewBuildingForm";
 import { EfaSelector } from "@/modules/batiment/EfaSelector";
 import styles from "@/modules/batiment/BuildingForm.module.css";
@@ -75,6 +76,12 @@ export default async function Page({ searchParams }: PageProps) {
                 <summary>Ajouter un bâtiment</summary>
                 <NewBuildingForm key={sheet.buildingId} context={newBuilding} />
               </details>
+            </section>
+          )}
+
+          {sheet.canEdit && (
+            <section className={styles.card} aria-label="Supprimer le bâtiment">
+              <DeleteBuilding key={sheet.buildingId} sheet={sheet} />
             </section>
           )}
 

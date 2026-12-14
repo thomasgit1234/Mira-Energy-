@@ -7,6 +7,7 @@ import { getCurrentUser, type CurrentUser } from "@/lib/session";
 import { USER_ROLE_LABELS, canEditBuilding, isUserRole } from "./access";
 import { assertRnbFree, loadZoneTable, saveBuildingSchema } from "./building";
 import { validateBuildingInput, type BuildingIssue } from "./building-form";
+import { isDeletionConfirmed } from "./building-deletion";
 import { deletionProblem, newEfaId, validateEfaInput, type EfaData, type EfaIssue } from "./efa-form";
 import { userCanAccessEfa } from "./efa-selection";
 import { BatimentError } from "./site";
@@ -28,6 +29,7 @@ const efaFields = { entityType: z.string().max(40), role: z.string().max(40), si
 const createSchema = z.object({ efaId: z.string().min(1), ...efaFields });
 const updateSchema = z.object({ id: z.string().min(1), ...efaFields });
 const idSchema = z.object({ id: z.string().min(1) });
+const deleteBuildingSchema = z.object({ buildingId: z.string().min(1).max(100), confirm: z.string().max(40) });
 const occupantSchema = z.object({ id: z.string().min(1), email: z.string().trim().min(3).max(200) });
 const buildingSchema = z.object({ building: saveBuildingSchema.omit({ efaId: true }).extend({ stationCode: z.string().max(20) }), efa: z.object(efaFields) });
 
@@ -103,6 +105,20 @@ export async function deleteEfa(body: unknown): Promise<{ buildingDeleted: boole
     const building = await tx.building.deleteMany({ where: { id: efa.building.id, efAs: { none: {} } } });
     return { buildingDeleted: building.count > 0 };
   });
+}
+
+/**
+ * Supprime un bâtiment ENTIER (D34) : EFA, surfaces, consommations (validées comprises), répartitions par usage et
+ * rattachements des locataires disparaissent en cascade (schéma, D3). Propriétaire seulement (403), sur ses bâtiments (404),
+ * et après le mot de confirmation (422). Renvoie le nombre de bâtiments qui lui restent.
+ */
+export async function deleteBuilding(body: unknown): Promise<{ remainingBuildings: number }> {
+  const user = await editor();
+  const { buildingId, confirm } = parse(deleteBuildingSchema, body);
+  if (!isDeletionConfirmed(confirm)) throw new EfaSaveError(422, "Suppression refusée : tapez SUPPRIMER pour confirmer.");
+  const { count } = await db.building.deleteMany({ where: { id: buildingId, users: { some: { id: user.id } } } });
+  if (count === 0) throw new EfaSaveError(404, "Bâtiment introuvable.");
+  return { remainingBuildings: await db.building.count({ where: { users: { some: { id: user.id } } } }) };
 }
 
 /** Crée un bâtiment rattaché à l'utilisateur, avec sa première EFA (un bâtiment sans EFA serait invisible dans les autres pages). */
