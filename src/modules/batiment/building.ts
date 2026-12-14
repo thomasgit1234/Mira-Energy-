@@ -21,6 +21,8 @@ export type SheetEfa = {
   meterSharePercent: number | null;
   /** Somme des lignes de surface ; null = aucune ligne. */
   lineSum: number | null;
+  /** Nombre de lignes de surface par activité. */
+  lineCount: number;
   /** Nombre d'années × énergies enregistrées : une EFA qui en a ne se supprime pas. */
   consumptionCount: number;
   /** Comptes locataires rattachés (9.3) ; vide pour qui ne peut pas modifier. */
@@ -93,7 +95,7 @@ export async function loadBuildingSheet(efaId?: string): Promise<BuildingSheet> 
       const d = details.get(e.id);
       return {
         id: e.id, label: e.label, role: e.role, entityType: e.entityType, siret: d?.siret ?? null, ownSurface: d?.surfaceTotal ?? null, meterSharePercent: d?.meterSharePercent ?? null,
-        lineSum: e.lines.length === 0 ? null : e.lines.reduce((s, l) => s + l.surfaceM2, 0), consumptionCount: d?._count.consumptions ?? 0,
+        lineSum: e.lines.length === 0 ? null : e.lines.reduce((s, l) => s + l.surfaceM2, 0), lineCount: e.lines.length, consumptionCount: d?._count.consumptions ?? 0,
         occupants: site.user.canEditBuilding ? (d?.occupants ?? []).map((u) => u.email) : [],
       };
     }),
